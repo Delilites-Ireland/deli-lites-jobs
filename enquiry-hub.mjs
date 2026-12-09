@@ -76,6 +76,35 @@ function ownerFor(config, type) {
   return config.team.find((m) => m.name === name) || null;
 }
 
+
+/* ---- import helpers (same rules as the website capture) ---- */
+function pickF(fields, re) { const f = fields.find((x) => re.test(x.label)); return f ? f.value : ""; }
+function hashStr(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+function buildImported(fields, ts, status, config) {
+  const names = config.types.map((t) => t.name);
+  let type = pickF(fields, /who we serve|enquiry type|type of enquiry|enquiry about|reason/i).split(",")[0].trim();
+  if (/^other$/i.test(type)) type = "General";
+  if (!names.includes(type)) {
+    const pl = pickF(fields, /private label/i);
+    type = /^(yes|i'?d like)/i.test(pl) ? "Private Label" : (names.find((n) => type && n.toLowerCase().startsWith(type.toLowerCase().slice(0, 6))) || "General");
+  }
+  const name = pickF(fields, /^name|full name|your name/i) || [pickF(fields, /first/i), pickF(fields, /last|surname/i)].filter(Boolean).join(" ");
+  const email = pickF(fields, /e-?mail/i);
+  const message = pickF(fields, /message|assist|enquiry details|details|comments|how can we help|question|tell us/i);
+  const ownerName = config.routing?.[type] || "";
+  const owner = config.team.find((m) => m.name === ownerName);
+  const id = `${ts}-imp${hashStr(email + "|" + message + "|" + ts)}`;
+  return {
+    id, ts, type, page: "Imported", status, form: "Imported from Squarespace",
+    name: clean(name, 160), email: clean(email, 200), phone: clean(pickF(fields, /phone|mobile|tel/i), 60),
+    company: clean(pickF(fields, /^(company|business name|organi[sz]ation|store name|company name)/i), 200),
+    message: clean(message, 4000), fields,
+    owner: owner ? owner.name : "", notes: [],
+    history: [{ ts, text: "Received (imported)" }],
+    ...(status === "done" ? { doneTs: ts } : {})
+  };
+}
+
 /* ---- handler ---- */
 
 function authorised(req) {
@@ -142,6 +171,24 @@ export default async (req) => {
     }
     await store.setJSON(key, item);
     return json({ ok: true, item });
+  }
+
+  if (b.action === "import") {
+    const config = await getConfig();
+    const rows = Array.isArray(b.rows) ? b.rows.slice(0, 200) : [];
+    const status = ["new", "progress", "done"].includes(b.status) ? b.status : "new";
+    let added = 0, skipped = 0;
+    for (const r of rows) {
+      const fields = (Array.isArray(r.fields) ? r.fields : []).slice(0, 40)
+        .map((f) => ({ label: clean(f.label, 120), value: clean(f.value, 4000) }))
+        .filter((f) => f.label && f.value);
+      if (!fields.length) { skipped++; continue; }
+      const ts = Number(r.ts) && Number(r.ts) < Date.now() + 864e5 ? Number(r.ts) : Date.now();
+      const item = buildImported(fields, ts, status, config);
+      const { modified } = await store.setJSON(`e/${item.id}`, item, { onlyIfNew: true });
+      if (modified === false) skipped++; else added++;
+    }
+    return json({ ok: true, added, skipped });
   }
 
   if (b.action === "delete") {

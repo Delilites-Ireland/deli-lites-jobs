@@ -150,6 +150,22 @@ button{cursor:pointer}
 .danger .btn{border-color:rgba(239,51,64,.5);color:#c0202c}
 .danger .btn.red{background:var(--red);border-color:var(--red);color:#fff}
 
+/* IMPORT */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:2px dashed rgba(44,41,38,.25);border-radius:20px;padding:44px 20px;background:var(--cream);cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--blue);background:#e9f4fb}
+.drop b{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:26px;text-transform:uppercase}
+.drop span{color:var(--muted);font-size:14px}
+.steps{margin:0 0 22px;padding:0 0 0 20px;color:#4a4641;font-size:14px;line-height:1.7}
+.found{background:var(--dark);color:#fff;border-radius:18px;padding:20px 22px;margin:0 0 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.found b{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:46px;line-height:1;color:var(--green)}
+.found span{opacity:.8}
+.prev{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:8px}
+.prev li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center}
+.prev li em{font-style:normal;color:var(--muted);margin-left:auto;font-size:12.5px;white-space:nowrap}
+.as{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 22px}
+.as label{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:13.5px;cursor:pointer}
+.as input{accent-color:#2c2926}
+
 /* SETTINGS */
 .modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;pointer-events:none;opacity:0;transition:opacity .2s}
 .modal.on{opacity:1;pointer-events:auto}
@@ -214,6 +230,7 @@ button{cursor:pointer}
     <div class="top__sync" id="sync"><i></i><span>Live</span></div>
     <div class="top__sp"></div>
     <div class="who" id="who"></div>
+    <button class="btn btn--sm" id="openImport">Import</button>
     <button class="btn btn--sm" id="openSettings">Team &amp; routing</button>
     <button class="btn btn--sm btn--ghost" id="signOut" style="color:#fff">Sign out</button>
   </div></header>
@@ -242,6 +259,11 @@ button{cursor:pointer}
 <div class="modal" id="settings"><div class="modal__box">
   <div class="modal__head"><h2 class="anton">Team &amp; routing</h2><button class="x" id="closeSettings" aria-label="Close">×</button></div>
   <div class="modal__body" id="settingsBody"></div>
+</div></div>
+
+<div class="modal" id="importer"><div class="modal__box">
+  <div class="modal__head"><h2 class="anton">Import enquiries</h2><button class="x" id="closeImport" aria-label="Close">×</button></div>
+  <div class="modal__body" id="importBody"></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -441,6 +463,80 @@ button{cursor:pointer}
     $('#saveSet').onclick=function(){
       draft.team=draft.team.filter(function(m){return m.name.trim();});
       api('POST',{action:'config',config:draft}).then(function(r){state.config=r.config;closeSettings();render();toast('Saved.');}).catch(function(){toast('Couldn’t save settings.');});
+    };
+  }
+
+  /* IMPORT */
+  function parseCSV(text){
+    var rows=[],row=[],cell='',q=false,i=0,c;
+    text=text.replace(/^﻿/,'');
+    for(;i<text.length;i++){c=text[i];
+      if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+      else if(c==='"')q=true;
+      else if(c===','){row.push(cell);cell='';}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';}
+      else cell+=c;}
+    if(cell!==''||row.length){row.push(cell);rows.push(row);}
+    return rows.filter(function(r){return r.some(function(x){return x.trim();});});
+  }
+  function toTs(v){
+    if(!v)return null; v=v.trim();
+    var m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
+    if(m){var y=+m[3];if(y<100)y+=2000;var h=+(m[4]||0);if(m[7]){if(/pm/i.test(m[7])&&h<12)h+=12;if(/am/i.test(m[7])&&h===12)h=0;}
+      return new Date(y,+m[2]-1,+m[1],h,+(m[5]||0),+(m[6]||0)).getTime();}
+    var t=Date.parse(v); return isNaN(t)?null:t;
+  }
+  var imp=null;
+  $('#openImport').addEventListener('click',function(){imp=null;renderImport();$('#importer').classList.add('on');$('#shade').classList.add('on');});
+  $('#closeImport').addEventListener('click',closeImport);
+  function closeImport(){$('#importer').classList.remove('on');if(!openId&&!$('#settings').classList.contains('on'))$('#shade').classList.remove('on');}
+  $('#shade').addEventListener('click',closeImport);
+  function readFile(file){
+    var r=new FileReader();
+    r.onload=function(){
+      var rows=parseCSV(String(r.result||''));
+      if(rows.length<2){toast('That file has no enquiries in it.');return;}
+      var head=rows[0].map(function(h){return h.trim();});
+      var dateCol=head.findIndex(function(h){return /submitted|date|time|created/i.test(h);});
+      var items=rows.slice(1).map(function(r){
+        var fields=[];head.forEach(function(h,i){if(i===dateCol||!h)return;var v=(r[i]||'').trim();if(v)fields.push({label:h,value:v});});
+        return {ts:dateCol>=0?toTs(r[dateCol]):null,fields:fields};
+      }).filter(function(x){return x.fields.length;});
+      imp={file:file.name,items:items,status:'new'};renderImport();
+    };
+    r.readAsText(file);
+  }
+  function nameOf(f){var g=function(re){var x=f.find(function(y){return re.test(y.label);});return x?x.value:'';};return g(/^name|full name/i)||[g(/first/i),g(/last|surname/i)].filter(Boolean).join(' ')||g(/e-?mail/i)||'Enquiry';}
+  function renderImport(){
+    var b=$('#importBody');
+    if(!imp){
+      b.innerHTML='<ol class="steps"><li>In Squarespace, edit the page with the form (e.g. Contact).</li><li>Click the form, then the pencil › <b>Storage</b> › <b>Export submissions</b>. A .csv file downloads.</li><li>Drop that file here. Repeat for each form.</li></ol>'+
+        '<label class="drop" id="drop"><input type="file" accept=".csv,text/csv" id="csvIn" hidden><b>Drop the CSV here</b><span>or click to choose the file</span></label>'+
+        '<p style="color:#7b766f;font-size:13px;margin:16px 0 0">Anything already on the board is skipped, so it’s safe to import the same file twice.</p>';
+      var d=$('#drop');
+      $('#csvIn').onchange=function(){if(this.files[0])readFile(this.files[0]);};
+      ['dragenter','dragover'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.add('over');});});
+      ['dragleave','drop'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.remove('over');});});
+      d.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)readFile(f);});
+      return;
+    }
+    var dated=imp.items.filter(function(x){return x.ts;}).map(function(x){return x.ts;});
+    var fmt=function(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
+    var range=dated.length?fmt(Math.min.apply(null,dated))+' – '+fmt(Math.max.apply(null,dated)):'No dates found, so they’ll be dated today';
+    b.innerHTML='<div class="found"><b>'+imp.items.length+'</b><div><strong style="display:block">enquiries found</strong><span>'+esc(imp.file)+' · '+esc(range)+'</span></div></div>'+
+      '<ul class="prev">'+imp.items.slice(0,4).map(function(x){return '<li><span class="av">'+esc(initials(nameOf(x.fields)))+'</span>'+esc(nameOf(x.fields))+'<em>'+(x.ts?when(x.ts):'')+'</em></li>';}).join('')+(imp.items.length>4?'<li style="color:#7b766f">+ '+(imp.items.length-4)+' more</li>':'')+'</ul>'+
+      '<div class="set" style="margin-bottom:10px"><h4 class="anton">Put them in</h4><p class="help">Pick Done for ones the team has already dealt with, so only live leads show as New.</p>'+
+      '<div class="as">'+STATUS.map(function(s){return '<label><input type="radio" name="impSt" value="'+s[0]+'"'+(imp.status===s[0]?' checked':'')+'>'+s[1]+'</label>';}).join('')+'</div></div>'+
+      '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn btn--ghost" id="impBack">Choose another file</button><button class="btn btn--ink" id="impGo">Import '+imp.items.length+' enquiries</button></div>';
+    $$('input[name=impSt]',b).forEach(function(r){r.onchange=function(){imp.status=r.value;};});
+    $('#impBack').onclick=function(){imp=null;renderImport();};
+    $('#impGo').onclick=function(){
+      var btn=this;btn.disabled=true;btn.textContent='Importing…';
+      var chunks=[],added=0,skipped=0;for(var i=0;i<imp.items.length;i+=100)chunks.push(imp.items.slice(i,i+100));
+      chunks.reduce(function(p,c){return p.then(function(){return api('POST',{action:'import',status:imp.status,rows:c}).then(function(r){added+=r.added||0;skipped+=r.skipped||0;});});},Promise.resolve())
+        .then(function(){closeImport();return load(false);})
+        .then(function(){render();toast(added+' imported'+(skipped?', '+skipped+' already here':'')+'.');})
+        .catch(function(){btn.disabled=false;btn.textContent='Try again';toast('The import didn’t finish. Try again.');});
     };
   }
 
