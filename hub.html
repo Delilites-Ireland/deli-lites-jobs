@@ -203,6 +203,85 @@ button{cursor:pointer}
   .grid3{grid-template-columns:1fr 1fr 36px}.grid3 .role{display:none}
   .kv{grid-template-columns:110px 1fr}
 }
+/* VIEWS: Enquiries / Leads / Insights */
+.views{display:inline-grid;grid-auto-flow:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 20px}
+.views button{height:40px;padding:0 20px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
+.views button.on{background:var(--ink);color:#fff}
+.views button .n{min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--green);color:var(--ink);font-size:11px;display:inline-grid;place-items:center}
+
+/* LEADS */
+.lstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 22px}
+.hot{margin:0 0 20px}
+.hot h3{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:10px}
+.hot h3 .pulse{position:static;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulseR 1.6s infinite}
+@keyframes pulseR{0%{box-shadow:0 0 0 0 rgba(239,51,64,.6)}100%{box-shadow:0 0 0 12px rgba(239,51,64,0)}}
+.hot__row{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.hot__row .card{flex:0 0 280px;scroll-snap-align:start}
+.hot__none{color:var(--muted);font-size:14px;background:#fff;border:1px dashed var(--line);border-radius:16px;padding:16px 18px}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.mapcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;position:relative}
+.map{position:relative;width:100%;height:min(72vh,720px);border-radius:16px;overflow:hidden;background:#e9ecef;touch-action:none;cursor:grab}
+.map.drag{cursor:grabbing}
+.map svg{display:block;width:100%;height:100%}
+.map .land{fill:#fff;stroke:#c9c4bb;stroke-width:1;vector-effect:non-scaling-stroke}
+.map .pin{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.map .pin.sel{stroke-width:3.5}
+.map__ctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.map__ctl button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.map__tip{position:absolute;z-index:3;pointer-events:none;background:var(--dark);color:#fff;border-radius:12px;padding:8px 12px;font-size:12.5px;max-width:240px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.map__tip b{display:block;font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;font-size:15px;letter-spacing:.01em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 4px 2px;font-size:12.5px;font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);background:var(--c)}
+.mapnote{margin:8px 4px 0;font-size:12.5px;color:var(--muted)}
+.llist{display:flex;flex-direction:column;gap:10px;max-height:calc(min(72vh,720px) + 70px);overflow:auto;padding-right:2px}
+.llist .card,.hot__row .card{flex-shrink:0}
+.llist .card h4{font-size:19px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.card .meta b{color:var(--ink);font-weight:600}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.pill--high{border-color:var(--red);color:#c0202c}
+.pill--yes{background:var(--green);border-color:var(--green)}
+.lcount{font-size:13px;color:var(--muted);margin:0 0 10px}
+
+/* INSIGHTS */
+.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.ibox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+.ibox h3{margin:0 0 14px;font-size:22px}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(100px,40%) 1fr 34px;gap:10px;align-items:center;font-size:13.5px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar em{height:14px;border-radius:999px;background:var(--cream);overflow:hidden;display:block}
+.bar em i{display:block;height:100%;border-radius:999px;background:var(--c,var(--ink))}
+.bar b{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:18px;text-align:right}
+
+/* LEAD DRAWER extras */
+.lseg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.lseg button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.lseg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.lseg button.on[data-s="New"]{background:var(--green);border-color:var(--green);color:var(--ink)}
+.lseg button.on[data-s="Contacted"],.lseg button.on[data-s="Quoted"]{background:var(--blue);border-color:var(--blue);color:var(--ink)}
+.lseg button.on[data-s="Won"]{background:#3aa04a;border-color:#3aa04a}
+.lseg button.on[data-s="Lost"]{background:var(--red);border-color:var(--red)}
+.links{display:flex;flex-direction:column;gap:8px}
+.links button{text-align:left;background:var(--cream);border:0;border-radius:14px;padding:12px 14px;font-size:13.5px}
+.links button small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.limport{margin-top:22px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+@media (max-width:1100px){.lstats{grid-template-columns:repeat(3,minmax(0,1fr))}.lstats .stat:nth-child(n+4){display:none}.lgrid{grid-template-columns:1fr}.llist{max-height:none;overflow:visible}}
+@media (max-width:820px){
+  .views{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  .views button{padding:0 8px;justify-content:center;font-size:11.5px}
+  .lstats{gap:8px}
+  .map{height:58vh;min-height:340px}
+  .mapcard{padding:8px;border-radius:18px}
+  .hot__row .card{flex-basis:78vw}
+  .bar{grid-template-columns:minmax(90px,42%) 1fr 30px}
+  #vLeads .filters .sel{flex:1 1 44%}
+  #openImport{display:none}
+  .top .btn--sm{padding:0 11px;font-size:10.5px;letter-spacing:.05em}
+}
+
 </style>
 </head>
 <body>
@@ -240,6 +319,9 @@ button{cursor:pointer}
       <div><h2 class="anton" id="hello">Morning</h2><p id="helloSub">Here’s what’s come in from the website.</p></div>
     </div>
 
+    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span></button><button data-v="ins">Insights</button></nav>
+
+    <section id="vEnq">
     <div class="stats" id="stats"></div>
 
     <div class="filters">
@@ -250,11 +332,67 @@ button{cursor:pointer}
 
     <div class="tabs" id="tabs"><button data-t="new" class="on">New</button><button data-t="progress">In progress</button><button data-t="done">Done</button></div>
     <div class="board" id="board"></div>
+    </section>
+
+    <!-- LEADS -->
+    <section id="vLeads" class="hidden">
+      <div class="lstats stats" id="lstats"></div>
+      <div class="hot">
+        <h3 class="anton"><i class="pulse"></i>Hot right now</h3>
+        <div class="hot__row" id="hotRow"></div>
+      </div>
+      <div class="filters">
+        <input class="search" id="lq" type="search" placeholder="Search companies, towns, notes">
+        <select class="sel" id="lView" aria-label="Which leads">
+          <option value="sales">Sales leads</option>
+          <option value="browsing">Browsing, no enquiry</option>
+          <option value="enquired">Have enquired</option>
+          <option value="customers">Existing customers</option>
+          <option value="mine">Mine</option>
+          <option value="vendors">Vendors, recruiters, competitors</option>
+          <option value="all">Everything</option>
+        </select>
+        <select class="sel" id="lStatus" aria-label="Status">
+          <option value="">Any status</option><option>New</option><option>Contacted</option><option>Quoted</option><option>Won</option><option>Lost</option><option>Not a lead</option>
+        </select>
+        <select class="sel" id="lPrio" aria-label="Priority">
+          <option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+      </div>
+      <div class="lgrid">
+        <div class="mapcard">
+          <div class="map" id="map">
+            <div class="map__ctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset map" style="font-size:13px">⤢</button></div>
+            <svg id="mapSvg" viewBox="0 0 1000 1100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of Ireland and Great Britain with a pin for each lead"><g id="mapG"><path class="land" id="mapLand" d=""/><g id="mapPins"></g></g></svg>
+            <div class="map__tip hidden" id="mapTip"></div>
+          </div>
+          <div class="legend"><span style="--c:#b7d05c"><i></i>Enquired</span><span style="--c:#fdd505"><i></i>Browsing, no enquiry</span><span style="--c:#69b0df"><i></i>Existing customer</span><span style="--c:#ef3340"><i></i>Competitor</span></div>
+          <p class="mapnote" id="mapNote">Scroll or pinch to zoom, drag to move. Visitors are placed by their internet provider’s town, so pins are approximate.</p>
+        </div>
+        <div>
+          <p class="lcount" id="lcount"></p>
+          <div class="llist" id="llist"></div>
+        </div>
+      </div>
+      <div class="limport"><span>Moving leads over from the old tracker?</span><label class="btn btn--sm">Import leads file<input type="file" id="leadFile" accept=".json,application/json" hidden></label></div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section id="vIns" class="hidden">
+      <div class="lstats stats" id="istats"></div>
+      <div class="igrid">
+        <div class="ibox"><h3 class="anton">Where they come from</h3><div id="iSource"></div></div>
+        <div class="ibox"><h3 class="anton">What they want</h3><div id="iInterest"></div></div>
+        <div class="ibox"><h3 class="anton">Where they are with us</h3><div id="iStatus"></div></div>
+        <div class="ibox"><h3 class="anton">Who they are</h3><div id="iKind"></div></div>
+      </div>
+    </section>
   </main>
 </div>
 
 <div class="shade" id="shade"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<aside class="drawer" id="ldrawer" aria-hidden="true"></aside>
 
 <div class="modal" id="settings"><div class="modal__box">
   <div class="modal__head"><h2 class="anton">Team &amp; routing</h2><button class="x" id="closeSettings" aria-label="Close">×</button></div>
@@ -297,7 +435,7 @@ button{cursor:pointer}
     load(true).then(function(){save(auth);show();}).catch(function(err){$('#lgErr').textContent=err.message==='auth'?'That password isn’t right.':'Couldn’t connect. Try again.';auth=null;});
   });
   $('#signOut').addEventListener('click',function(){save(null);location.hash='';location.reload();});
-  function show(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#who').innerHTML='<span class="av" style="background:#b7d05c;color:#2c2926">'+esc(initials(auth.name))+'</span>'+esc(auth.name);greet();render();setInterval(function(){load(false).catch(function(){});},45000);openFromHash();}
+  function show(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#who').innerHTML='<span class="av" style="background:#b7d05c;color:#2c2926">'+esc(initials(auth.name))+'</span>'+esc(auth.name);greet();render();setInterval(function(){load(false).catch(function(){});},45000);var sv=null;try{sv=localStorage.getItem(VKEY);}catch(_){}setView(location.hash.length>1?'enq':(sv||'enq'));openFromHash();}
   function greet(){var h=new Date().getHours();$('#hello').textContent=(h<12?'Morning':h<18?'Afternoon':'Evening')+', '+(auth.name.split(' ')[0]||'team')+'.';}
 
   function load(first){
@@ -339,7 +477,7 @@ button{cursor:pointer}
       '<div class="stat'+(l?' stat--warn':'')+'"><b>'+l+'</b><span>Waiting 2+ days</span></div>'+
       '<div class="stat"><b>'+d+'</b><span>Done in 30 days</span></div>'+
       '<div class="stat"><b>'+(avg==null?'–':avg<1?Math.max(1,Math.round(avg*60))+'m':Math.round(avg)+'h')+'</b><span>Avg first response</span></div>';
-    $('#helloSub').textContent=n?(n===1?'1 new enquiry is waiting for someone.':n+' new enquiries are waiting for someone.'):'All caught up. Nice work.';
+    if(curView==='enq')$('#helloSub').textContent=n?(n===1?'1 new enquiry is waiting for someone.':n+' new enquiries are waiting for someone.'):'All caught up. Nice work.';
   }
   function renderFilters(){
     var o=$('#ownerFilter'), cur=view.owner;
@@ -541,6 +679,295 @@ button{cursor:pointer}
         .catch(function(){btn.disabled=false;btn.textContent='Try again';toast('The import didn’t finish. Try again.');});
     };
   }
+
+
+  /* ===== LEADS & INSIGHTS ===== */
+  var LAPI='/api/leads', VKEY='dl-hub-view', curView='enq', leads=[], leadsLoaded=false, leadOpen=null;
+  var lview={v:'sales',status:'',prio:'',q:''};
+  var LSTAT=['New','Contacted','Quoted','Won','Lost','Not a lead'], LPRIO=['High','Medium','Low'], LKIND=['Prospect','Existing customer','Vendor / supplier','Recruiter','Competitor'];
+  var PIN={enq:'#b7d05c',browse:'#fdd505',cust:'#69b0df',comp:'#ef3340'};
+  var geo=null, geoLoading=false, proj=null, mt={k:1,x:0,y:0};
+
+  function lapi(method,body){
+    return fetch(LAPI,{method:method,headers:{'content-type':'application/json','x-hub-key':auth.pw},body:body?JSON.stringify(Object.assign({by:auth.name},body)):undefined})
+      .then(function(r){if(r.status===401)throw new Error('auth');return r.json();});
+  }
+  function vendorish(l){return /Vendor|Recruiter|Competitor/.test(l.kind||'');}
+  function closed(l){return /^(Won|Lost|Not a lead)$/.test(l.status||'');}
+  function pinCol(l){return l.kind==='Competitor'?PIN.comp:l.kind==='Existing customer'?PIN.cust:l.enquired==='Yes'?PIN.enq:PIN.browse;}
+  function kindLabel(l){return l.kind==='Prospect'?(l.enquired==='Yes'?'Enquired':'Browsing'):l.kind;}
+  function isoDay(ms){return new Date(ms).toISOString().slice(0,10);}
+  function dayAgo(d){if(!d)return '';var t=Date.parse(d+'T12:00:00Z');if(isNaN(t))return d;var n=Math.round((Date.parse(isoDay(Date.now())+'T12:00:00Z')-t)/864e5);return n<=0?'today':n===1?'yesterday':n<31?n+'d ago':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
+  function isHot(l){
+    if(l.kind!=='Prospect'||l.enquired==='Yes'||closed(l))return false;
+    if((l.hot||0)>=3)return true;
+    return (l.visits||0)>=3&&(l.last_seen||'')>=isoDay(Date.now()-7*864e5);
+  }
+  function hasPin(l){if(l.lat==null||l.lon==null||l.lat===''||l.lon==='')return false;var a=+l.lat,o=+l.lon;return a>49&&a<61&&o>-11.5&&o<2.5;}
+  function lmatch(l){
+    var v=lview.v;
+    if(v==='sales'&&vendorish(l))return false;
+    if(v==='browsing'&&!(l.kind==='Prospect'&&l.enquired!=='Yes'))return false;
+    if(v==='enquired'&&!(l.enquired==='Yes'&&!vendorish(l)))return false;
+    if(v==='customers'&&l.kind!=='Existing customer')return false;
+    if(v==='vendors'&&!vendorish(l))return false;
+    if(v==='mine'&&l.owner!==auth.name)return false;
+    if(lview.status&&l.status!==lview.status)return false;
+    if(lview.prio&&l.priority!==lview.prio)return false;
+    if(lview.q){var hay=[l.org,l.city,l.sector,l.source,l.enquiry,l.owner,l.pages,l.network,(l.notes||[]).map(function(n){return n.text;}).join(' ')].join(' ').toLowerCase();if(hay.indexOf(lview.q)<0)return false;}
+    return true;
+  }
+  function lfiltered(){return leads.filter(lmatch);}
+
+  /* view switching */
+  $('#views').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v);});
+  function setView(v){
+    if(['enq','leads','ins'].indexOf(v)<0)v='enq';
+    curView=v; try{localStorage.setItem(VKEY,v);}catch(_){}
+    $$('#views button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
+    $('#vEnq').classList.toggle('hidden',v!=='enq');
+    $('#vLeads').classList.toggle('hidden',v!=='leads');
+    $('#vIns').classList.toggle('hidden',v!=='ins');
+    if(v==='enq'){renderStats();}
+    else{
+      setLeadSub();
+      if(!leadsLoaded)loadLeads().catch(function(){toast('Couldn’t load leads. Check your connection.');});
+      if(v==='leads'){loadGeo();requestAnimationFrame(drawMap);}
+    }
+  }
+  function setLeadSub(){
+    if(curView==='enq')return;
+    if(!leadsLoaded){$('#helloSub').textContent='Loading leads…';return;}
+    var h=leads.filter(isHot).length, b=leads.filter(function(l){return l.kind==='Prospect'&&l.enquired!=='Yes'&&!closed(l);}).length;
+    $('#helloSub').textContent=curView==='ins'?'How leads are reaching us, and what they want.':(h?(h===1?'1 organisation is browsing hard without enquiring.':h+' organisations are browsing hard without enquiring.'):b+' organisations have browsed the site without enquiring.');
+  }
+  function loadLeads(){
+    return lapi('GET').then(function(d){leads=d.leads||[];leadsLoaded=true;renderLeadsAll();if(leadOpen)renderLeadDrawer();});
+  }
+  setInterval(function(){if(auth&&curView!=='enq'&&leadsLoaded&&!leadOpen)loadLeads().catch(function(){});},60000);
+
+  function renderLeadsAll(){
+    var hot=leads.filter(isHot).length, badge=$('#hotBadge');
+    badge.textContent=hot; badge.classList.toggle('hidden',!hot);
+    setLeadSub(); renderLStats(); renderHot(); renderLList(); drawMap(); renderInsights();
+  }
+
+  /* filters */
+  $('#lq').addEventListener('input',function(){lview.q=this.value.toLowerCase().trim();renderLList();drawMap();});
+  $('#lView').addEventListener('change',function(){lview.v=this.value;renderLList();drawMap();});
+  $('#lStatus').addEventListener('change',function(){lview.status=this.value;renderLList();drawMap();});
+  $('#lPrio').addEventListener('change',function(){lview.prio=this.value;renderLList();drawMap();});
+
+  function lstatBox(n,label,cls){return '<div class="stat'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+label+'</span></div>';}
+  function counts(){
+    var sales=leads.filter(function(l){return !vendorish(l);}), open=sales.filter(function(l){return l.kind==='Prospect'&&!closed(l);});
+    return {sales:sales,open:open,enq:open.filter(function(l){return l.enquired==='Yes';}).length,browse:open.filter(function(l){return l.enquired!=='Yes';}).length,
+      hot:leads.filter(isHot).length,highNew:sales.filter(function(l){return l.priority==='High'&&l.status==='New';}).length,won:sales.filter(function(l){return l.status==='Won';}).length};
+  }
+  function renderLStats(){
+    var c=counts();
+    $('#lstats').innerHTML='<div class="stat stat--new">'+(c.hot?'<i class="pulse"></i>':'')+'<b>'+c.hot+'</b><span>Hot this week</span></div>'+
+      lstatBox(c.open.length,'Open prospects')+lstatBox(c.browse,'Browsing, no enquiry')+lstatBox(c.enq,'Have enquired')+lstatBox(c.highNew,'High priority, new',c.highNew?'stat--warn':'');
+  }
+  function lcard(l){
+    var c=pinCol(l);
+    return '<article class="card" data-lid="'+esc(l.id)+'" style="--c:'+c+'">'+
+      '<div class="card__top"><span class="tag"><i></i>'+esc(kindLabel(l))+'</span><span class="age">'+esc(dayAgo(l.last_seen))+'</span></div>'+
+      '<h4>'+esc(l.org)+'</h4>'+((l.city||l.sector)?'<div class="co">'+esc([l.city,l.sector].filter(Boolean).join(' · '))+'</div>':'')+
+      (l.enquiry?'<p>'+esc(l.enquiry)+'</p>':l.pages?'<p>Read: '+esc(l.pages)+'</p>':'')+
+      '<div class="meta">'+(l.priority==='High'?'<span class="pill pill--high">High</span>':'')+'<span class="pill">'+esc(l.status||'New')+'</span>'+
+        (l.hot?'<span><b>'+l.hot+'</b> range views this week</span>':l.visits?'<span><b>'+l.visits+'</b> visit'+(l.visits==1?'':'s')+'</span>':'')+
+        (l.enquiries&&l.enquiries.length?'<span><b>'+l.enquiries.length+'</b> in the hub</span>':'')+
+        (l.source?'<span>'+esc(l.source)+'</span>':'')+'</div>'+
+      '<div class="card__foot">'+(l.owner?'<span class="av">'+esc(initials(l.owner))+'</span><span class="card__owner">'+esc(l.owner)+'</span>':'<span class="av av--none">+</span><span class="card__owner" style="color:#7b766f">Not assigned</span>')+
+        '<span class="card__icons">'+(l.notes&&l.notes.length?'💬 '+l.notes.length:'')+'</span></div></article>';
+  }
+  function renderHot(){
+    var list=leads.filter(isHot).sort(function(a,b){return (b.hot||0)-(a.hot||0)||(b.visits||0)-(a.visits||0);}).slice(0,12);
+    $('#hotRow').innerHTML=list.length?list.map(lcard).join(''):'<div class="hot__none">Nobody’s browsing hard right now. Organisations that read the range pages 3+ times in a week without enquiring show up here.</div>';
+  }
+  function renderLList(){
+    var list=lfiltered(), noPin=list.filter(function(l){return !hasPin(l);}).length;
+    $('#lcount').textContent=list.length+' lead'+(list.length===1?'':'s')+(noPin?' · '+noPin+' without a location, so not on the map':'');
+    $('#llist').innerHTML=list.length?list.map(lcard).join(''):'<div class="empty"><b>No matches</b>Try another filter or clear the search.</div>';
+  }
+  $('#vLeads').addEventListener('click',function(e){var c=e.target.closest('[data-lid]');if(c&&!e.target.closest('#map'))openLead(c.dataset.lid);});
+
+  /* insights */
+  function bars(rows,colour){
+    var max=Math.max.apply(null,rows.map(function(r){return r[1];}).concat([1]));
+    return '<div class="bars">'+(rows.length?rows.map(function(r){return '<div class="bar" style="--c:'+(r[2]||colour||'#2c2926')+'"><span title="'+esc(r[0])+'">'+esc(r[0])+'</span><em><i style="width:'+(r[1]/max*100)+'%"></i></em><b>'+r[1]+'</b></div>';}).join(''):'<div class="empty">Nothing yet.</div>')+'</div>';
+  }
+  function tally(list,fn){var m={};list.forEach(function(l){var k=fn(l)||'Not known';m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});}
+  function renderInsights(){
+    var c=counts(), sales=c.sales;
+    $('#istats').innerHTML=lstatBox(sales.length,'Organisations')+lstatBox(c.enq,'Have enquired')+lstatBox(c.browse,'Browsing only')+lstatBox(c.won,'Won')+lstatBox(c.hot,'Hot this week');
+    var sc={'New':'#b7d05c','Contacted':'#69b0df','Quoted':'#2f6f9e','Won':'#3aa04a','Lost':'#ef3340','Not a lead':'#9b968e'};
+    $('#iSource').innerHTML=bars(tally(sales,function(l){return String(l.source||'').replace(/\s*\(.*\)$/,'');}),'#2c2926');
+    $('#iInterest').innerHTML=bars(tally(sales,function(l){return l.interest;}),'#69b0df');
+    $('#iStatus').innerHTML=bars(tally(sales,function(l){return l.status||'New';}).map(function(r){return [r[0],r[1],sc[r[0]]];}));
+    $('#iKind').innerHTML=bars(tally(leads,function(l){return kindLabel(l);}).map(function(r){var k=r[0];return [k,r[1],k==='Enquired'?PIN.enq:k==='Browsing'?'#e0bd00':k==='Existing customer'?PIN.cust:k==='Competitor'?PIN.comp:'#9b968e'];}));
+  }
+
+  /* map */
+  function loadGeo(){
+    if(geo||geoLoading)return; geoLoading=true;
+    fetch('/map_uk_ie.json').then(function(r){return r.json();}).then(function(g){geo=g;buildMap();drawMap();}).catch(function(){geoLoading=false;$('#mapNote').textContent='The map outline didn’t load. Leads are still in the list.';});
+  }
+  function merc(lat){return Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));}
+  function buildMap(){
+    var x0=-10.8*Math.PI/180, x1=2.1*Math.PI/180, y0=merc(49.8), y1=merc(59.2), s=1000/(x1-x0), H=(y1-y0)*s;
+    proj={H:H,p:function(lon,lat){return [(lon*Math.PI/180-x0)*s,(y1-merc(lat))*s];}};
+    var d='';
+    (geo.features||[]).forEach(function(f){
+      var g=f.geometry, polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+      polys.forEach(function(poly){poly.forEach(function(ring){ring.forEach(function(pt,i){var q=proj.p(pt[0],pt[1]);d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);});d+='Z';});});
+    });
+    var svg=$('#mapSvg'); svg.setAttribute('viewBox','0 0 1000 '+H.toFixed(0));
+    $('#mapLand').setAttribute('d',d);
+  }
+  function unitsPerPx(){var svg=$('#mapSvg'),w=svg.clientWidth||1,h=svg.clientHeight||1;return Math.max(1000/w,(proj?proj.H:1000)/h);}
+  function applyT(){
+    $('#mapG').setAttribute('transform','translate('+mt.x.toFixed(1)+' '+mt.y.toFixed(1)+') scale('+mt.k.toFixed(3)+')');
+    var r=(7*unitsPerPx()/mt.k).toFixed(2);
+    $$('#mapPins circle').forEach(function(c){c.setAttribute('r',c.classList.contains('sel')?(r*1.35).toFixed(2):r);});
+  }
+  function drawMap(){
+    if(curView!=='leads'||!proj)return;
+    var list=lfiltered().filter(hasPin);
+    /* draw selected last so it sits on top; browsing under enquired */
+    var order={'#fdd505':0,'#b7d05c':1,'#69b0df':2,'#ef3340':3};
+    list.sort(function(a,b){return (order[pinCol(a)]||0)-(order[pinCol(b)]||0)||(a.id===leadOpen)-(b.id===leadOpen);});
+    $('#mapPins').innerHTML=list.map(function(l){var q=proj.p(+l.lon,+l.lat);return '<circle class="pin'+(l.id===leadOpen?' sel':'')+'" data-pin="'+esc(l.id)+'" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="6" fill="'+pinCol(l)+'"/>';}).join('');
+    applyT();
+  }
+  function svgPoint(cx,cy){var svg=$('#mapSvg'),pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;var m=svg.getScreenCTM();return m?pt.matrixTransform(m.inverse()):{x:0,y:0};}
+  function zoomAt(cx,cy,f){
+    var p=svgPoint(cx,cy), k=Math.max(1,Math.min(14,mt.k*f)); f=k/mt.k;
+    mt.x=p.x-(p.x-mt.x)*f; mt.y=p.y-(p.y-mt.y)*f; mt.k=k; if(k===1){mt.x=0;mt.y=0;} applyT();
+  }
+  (function(){
+    var map=$('#map'), ptrs={}, start=null, moved=0, pinchD=0, dragged=false, tip=$('#mapTip');
+    map.addEventListener('wheel',function(e){e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.25:0.8);},{passive:false});
+    map.addEventListener('pointerdown',function(e){
+      if(e.target.closest('.map__ctl'))return;
+      ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      var ids=Object.keys(ptrs); if(ids.length===1){start={x:e.clientX,y:e.clientY,pin:e.target.getAttribute('data-pin')};moved=0;}
+      if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinchD=Math.hypot(a.x-b.x,a.y-b.y);start=null;}
+      map.classList.add('drag');
+    });
+    map.addEventListener('pointermove',function(e){
+      if(!ptrs[e.pointerId]){
+        if(e.pointerType==='mouse'){var id=e.target.getAttribute&&e.target.getAttribute('data-pin');if(id){showTip(id,e);}else tip.classList.add('hidden');}
+        return;
+      }
+      var prev=ptrs[e.pointerId]; ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      var ids=Object.keys(ptrs);
+      if(ids.length===2){ids.forEach(function(pid){try{if(!map.hasPointerCapture(+pid))map.setPointerCapture(+pid);}catch(_){}});var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinchD){zoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/pinchD);}pinchD=d;moved=99;return;}
+      var u=unitsPerPx(); moved+=Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y);
+      if(moved>=8&&!map.hasPointerCapture(e.pointerId)){try{map.setPointerCapture(e.pointerId);}catch(_){}}
+      if(mt.k>1){mt.x+=(e.clientX-prev.x)*u;mt.y+=(e.clientY-prev.y)*u;applyT();}
+      tip.classList.add('hidden');
+    });
+    function end(e){
+      if(!ptrs[e.pointerId])return; delete ptrs[e.pointerId];
+      if(!Object.keys(ptrs).length){map.classList.remove('drag');pinchD=0;
+        dragged=moved>=8; start=null;}
+    }
+    map.addEventListener('click',function(e){
+      var pin=e.target.closest&&e.target.closest('[data-pin]');
+      if(pin&&!dragged)openLead(pin.getAttribute('data-pin'));
+      dragged=false;
+    });
+    map.addEventListener('pointerup',end); map.addEventListener('pointercancel',end);
+    map.addEventListener('pointerleave',function(){if(!Object.keys(ptrs).length)tip.classList.add('hidden');});
+    function showTip(id,e){
+      var l=leads.find(function(x){return x.id===id;}); if(!l)return;
+      tip.innerHTML='<b>'+esc(l.org)+'</b>'+esc([l.city,kindLabel(l),l.status].filter(Boolean).join(' · '));
+      var r=map.getBoundingClientRect(); tip.classList.remove('hidden');
+      var x=Math.min(e.clientX-r.left+12,r.width-tip.offsetWidth-6), y=Math.max(6,e.clientY-r.top-tip.offsetHeight-10);
+      tip.style.left=x+'px'; tip.style.top=y+'px';
+    }
+    $('#zIn').onclick=function(){var r=map.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.5);};
+    $('#zOut').onclick=function(){var r=map.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.5);};
+    $('#zReset').onclick=function(){mt={k:1,x:0,y:0};applyT();};
+    window.addEventListener('resize',function(){if(curView==='leads')applyT();});
+  })();
+
+  /* lead drawer */
+  function openLead(id){
+    if(!leads.some(function(l){return l.id===id;}))return;
+    leadOpen=id; renderLeadDrawer(); drawMap();
+    $('#ldrawer').classList.add('on'); $('#shade').classList.add('on'); $('#ldrawer').setAttribute('aria-hidden','false');
+  }
+  function closeLead(){
+    if(!leadOpen)return; leadOpen=null; $('#ldrawer').classList.remove('on'); $('#ldrawer').setAttribute('aria-hidden','true');
+    if(!openId&&!$('#settings').classList.contains('on')&&!$('#importer').classList.contains('on'))$('#shade').classList.remove('on');
+    drawMap();
+  }
+  $('#shade').addEventListener('click',closeLead);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLead();});
+
+  function lpatch(id,changes,msg){
+    return lapi('POST',Object.assign({action:'update',id:id},changes)).then(function(r){
+      if(r&&r.lead){var i=leads.findIndex(function(l){return l.id===id;});if(i>=0)leads[i]=r.lead;else leads.push(r.lead);renderLeadsAll();if(leadOpen===id)renderLeadDrawer();if(msg)toast(msg);}
+      else toast('Couldn’t save. Try again.');
+    }).catch(function(){toast('Couldn’t save. Check your connection.');});
+  }
+  function renderLeadDrawer(){
+    var l=leads.find(function(x){return x.id===leadOpen;}); if(!l){closeLead();return;}
+    var c=pinCol(l), dr=$('#ldrawer');
+    var teamOpts=state.config.team.map(function(m){return '<option'+(m.name===l.owner?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+(l.owner&&!state.config.team.some(function(m){return m.name===l.owner;})?'<option selected>'+esc(l.owner)+'</option>':'');
+    var recent=(l.recent||[]).slice(-12).reverse();
+    dr.style.setProperty('--c',c);
+    dr.innerHTML=
+      '<div class="dr__head" style="--c:'+c+'"><button class="dr__close" id="ldClose" aria-label="Close">×</button>'+
+        '<span class="tag" style="--c:'+c+'"><i style="background:#2c2926"></i>'+esc(kindLabel(l))+'</span>'+
+        '<h2 class="anton">'+esc(l.org)+'</h2>'+((l.city||l.sector)?'<div class="co">'+esc([l.city,l.sector].filter(Boolean).join(' · '))+'</div>':'')+
+        '<div class="dr__meta">'+esc(['First seen '+(l.first_seen||'?'),'last seen '+dayAgo(l.last_seen),l.source].filter(Boolean).join(' · '))+'</div></div>'+
+      '<div class="dr__body">'+
+        '<div class="lseg">'+LSTAT.map(function(s){return '<button data-s="'+s+'" class="'+(l.status===s?'on':'')+'">'+s+'</button>';}).join('')+'</div>'+
+        '<div class="row2"><div><label for="ldOwner">Owner</label><select class="sel" id="ldOwner"><option value="">Not assigned</option>'+teamOpts+'</select></div>'+
+          '<div><label for="ldPrio">Priority</label><select class="sel" id="ldPrio">'+LPRIO.map(function(p){return '<option'+(p===l.priority?' selected':'')+'>'+p+'</option>';}).join('')+'</select></div></div>'+
+        '<div class="row2"><div><label for="ldKind">Type</label><select class="sel" id="ldKind">'+LKIND.map(function(k){return '<option'+(k===l.kind?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select></div><div></div></div>'+
+        (l.enquiry?'<div class="sec"><h5>What they asked</h5><div class="msg">'+esc(l.enquiry)+'</div></div>':'')+
+        (l.enquiries&&l.enquiries.length?'<div class="sec"><h5>In the enquiry board</h5><div class="links">'+l.enquiries.map(function(e){return '<button data-eid="'+esc(e.id)+'">'+esc(e.name||e.company||'Website enquiry')+' · '+esc(e.type||'')+'<small>'+when(e.ts)+' · '+esc({new:'New',progress:'In progress',done:'Done'}[e.status]||e.status||'')+(e.message?' · '+esc(e.message.slice(0,90)):'')+'</small></button>';}).join('')+'</div></div>':'')+
+        '<div class="sec"><h5>On the website</h5><dl class="kv">'+
+          (l.visits?'<dt>Visits</dt><dd>'+l.visits+(l.hot?' ('+l.hot+' range-page views this week)':'')+'</dd>':'')+
+          (l.pages?'<dt>Pages read</dt><dd>'+esc(l.pages)+'</dd>':'')+
+          (l.source?'<dt>Came from</dt><dd>'+esc(l.source)+'</dd>':'')+
+          (l.network?'<dt>Network</dt><dd>'+esc(l.network)+'</dd>':'')+
+          (l.interest?'<dt>Interested in</dt><dd>'+esc(l.interest)+'</dd>':'')+
+          (!l.visits&&!l.pages&&!l.network?'<dt>Visits</dt><dd>No identified visits yet</dd>':'')+
+        '</dl>'+(recent.length?'<ul class="hist" style="margin-top:14px">'+recent.map(function(h){return '<li>'+esc(h.page)+'<small>'+when(h.ts)+'</small></li>';}).join('')+'</ul>':'')+'</div>'+
+        '<div class="sec"><h5>Notes</h5><div class="notes">'+((l.notes||[]).map(function(n){return '<div class="note"><small>'+esc(n.by)+' · '+when(n.ts)+'</small>'+esc(n.text)+'</div>';}).join('')||'<div style="color:#7b766f;font-size:14px">No notes yet. Add calls, samples, quotes and next steps.</div>')+'</div>'+
+          '<form class="addnote" id="lnoteForm"><textarea id="lnoteTxt" placeholder="e.g. Called, sending samples Friday" required></textarea><button class="btn btn--ink" type="submit">Add</button></form></div>'+
+        ((l.history||[]).length?'<div class="sec"><h5>History</h5><ul class="hist">'+l.history.slice().reverse().map(function(h){return '<li>'+esc(h.text)+'<small>'+when(h.ts)+'</small></li>';}).join('')+'</ul></div>':'')+
+      '</div>';
+    $('#ldClose').onclick=closeLead;
+    $$('.lseg button',dr).forEach(function(b){b.onclick=function(){if(b.dataset.s!==l.status)lpatch(l.id,{status:b.dataset.s},'Status set to '+b.dataset.s+'.');};});
+    $('#ldOwner').onchange=function(){lpatch(l.id,{owner:this.value},this.value?'Given to '+this.value+'.':'Unassigned.');};
+    $('#ldPrio').onchange=function(){lpatch(l.id,{priority:this.value},'Priority set to '+this.value+'.');};
+    $('#ldKind').onchange=function(){lpatch(l.id,{kind:this.value},'Marked as '+this.value+'.');};
+    $('#lnoteForm').onsubmit=function(e){e.preventDefault();var t=$('#lnoteTxt').value.trim();if(t)lpatch(l.id,{note:t},'Note added.');};
+    $$('[data-eid]',dr).forEach(function(b){b.onclick=function(){var eid=b.dataset.eid;if(!state.items.some(function(i){return i.id===eid;})){toast('That enquiry isn’t on the board any more.');return;}closeLead();setView('enq');open(eid);};});
+  }
+
+  /* one-off import of leads from the old tracker */
+  $('#leadFile').addEventListener('change',function(){
+    var f=this.files[0]; this.value=''; if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      var rows; try{rows=JSON.parse(String(r.result||''));}catch(e){toast('That isn’t a leads file.');return;}
+      if(!Array.isArray(rows)||!rows.length){toast('That file has no leads in it.');return;}
+      lapi('POST',{action:'seed',leads:rows}).then(function(res){
+        if(!res||!res.ok)throw new Error('seed');
+        toast(res.added+' leads imported'+(res.skipped?', '+res.skipped+' already here':'')+'.');
+        return loadLeads();
+      }).catch(function(){toast('The import didn’t work. Try again.');});
+    };
+    r.readAsText(f);
+  });
 
   /* START */
   auth=store();
