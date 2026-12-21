@@ -6,7 +6,7 @@ import { getStore } from "@netlify/blobs";
 const intel = () => getStore({ name: "intel", consistency: "strong" });
 
 const ALERT_TYPES = ["Switch alert", "Competitor", "Possible competitor", "Hot lead", "LinkedIn competitor", "Account growth", "Sign-in needed", "Other"];
-const SNAPSHOTS = ["social", "linkedin", "competitors"];
+const SNAPSHOTS = ["social", "linkedin", "competitors", "ga"];
 
 /* The hourly task posts from the Squarespace admin page in the desktop app's browser. */
 const CAPTURE_ORIGINS = ["https://poodle-turbot-mc2n.squarespace.com"];
@@ -111,8 +111,10 @@ async function saveSnapshots(b, now) {
   for (const k of SNAPSHOTS) {
     const v = snapshot(b[k]);
     if (!v) continue;
-    v.received = now;
-    await store.setJSON(`snap/${k}`, v);
+    /* Parts sent replace the same parts already held; parts not sent are kept. */
+    const old = (await store.get(`snap/${k}`, { type: "json" })) || {};
+    const merged = { ...old, ...v, received: now };
+    await store.setJSON(`snap/${k}`, merged);
     saved.push(k);
   }
   return saved;
@@ -136,6 +138,7 @@ export default async (req) => {
       if (text.length > 1500000) return json({ error: "Too large" }, 413, cors);
       b = JSON.parse(text);
     } catch { return json({ error: "Bad request" }, 400, cors); }
+    if (b.ping) return json({ ok: true }, 200, cors);   /* key check only */
     const saved = await saveSnapshots(b, now);
     const alerts = await addAlerts(b.alerts, now, "");
     await store.setJSON("meta/last-capture", { ts: now, saved, alerts: alerts.length });
@@ -146,16 +149,17 @@ export default async (req) => {
   if (!isTeam(req)) return json({ error: "Wrong password" }, 401);
 
   if (req.method === "GET") {
-    const [alerts, social, linkedin, competitors, stockists, last] = await Promise.all([
+    const [alerts, social, linkedin, competitors, ga, stockists, last] = await Promise.all([
       listPrefix("a/"),
       store.get("snap/social", { type: "json" }),
       store.get("snap/linkedin", { type: "json" }),
       store.get("snap/competitors", { type: "json" }),
+      store.get("snap/ga", { type: "json" }),
       store.get("cfg/stockists", { type: "json" }),
       store.get("meta/last-capture", { type: "json" })
     ]);
     alerts.sort((a, b) => b.ts - a.ts);
-    return json({ alerts, social, linkedin, competitors, stockists: stockists || [], lastCapture: last });
+    return json({ alerts, social, linkedin, competitors, ga, stockists: stockists || [], lastCapture: last });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 

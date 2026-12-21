@@ -505,6 +505,10 @@ button{cursor:pointer}
         <div class="ibox"><h3 class="anton">Views per day</h3><div class="ckey" id="sKey"></div><div class="chart" id="sChart"></div><p class="inote" id="sChartNote"></p></div>
         <div class="ibox"><h3 class="anton">From a view to a lead</h3><div class="funnel" id="sFunnel"></div><p class="inote">Last 28 days. Site page views from social come from the Squarespace visitor log; leads are businesses in the tracker whose source is a social platform.</p></div>
       </div>
+      <div class="ibox" style="margin:0 0 16px"><h3 class="anton">Our website (Google Analytics)</h3><div class="kpis" id="gaK"></div>
+        <div class="sgrid" style="margin:16px 0 0"><div><h5 style="margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">How people arrive</h5><div class="tscroll"><table class="tbl" id="gaCh"></table></div></div>
+        <div><h5 style="margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Most-viewed pages</h5><div id="gaPages"></div></div></div>
+        <p class="inote" id="gaNote"></p></div>
       <div class="sgrid">
         <div class="ibox"><h3 class="anton">Facebook and Instagram</h3><div class="tscroll"><table class="tbl" id="sPlat"></table></div></div>
         <div class="ibox"><h3 class="anton">LinkedIn page</h3><div class="kpis" id="sLi"></div><h5 style="margin:16px 0 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Who views the page, by job</h5><div id="sLiFn"></div></div>
@@ -729,6 +733,8 @@ button{cursor:pointer}
   $('#openSettings').addEventListener('click',function(){draft=JSON.parse(JSON.stringify(state.config));if(!draft.hubUrl)draft.hubUrl=location.origin+location.pathname;renderSettings();$('#settings').classList.add('on');$('#shade').classList.add('on');});
   $('#closeSettings').addEventListener('click',closeSettings);
   function closeSettings(){$('#settings').classList.remove('on');if(!openId)$('#shade').classList.remove('on');}
+  var CAPK='dl-capture-key';
+  function capKey(){try{return localStorage.getItem(CAPK)||'';}catch(_){return '';}}
   function renderSettings(){
     var b=$('#settingsBody');
     b.innerHTML=
@@ -742,6 +748,10 @@ button{cursor:pointer}
         draft.types.map(function(t,i){return '<div class="typerow"><input type="color" data-ti="'+i+'" value="'+esc(t.colour)+'"><input class="inp" data-ti="'+i+'" data-tk="name" value="'+esc(t.name)+'"><span></span><button class="x" data-del-type="'+i+'" aria-label="Remove">×</button></div>';}).join('')+
       '</div><button class="btn btn--sm" id="addType">+ Add type</button></div>'+
       '<div class="set"><h4 class="anton">Teams alerts</h4><div class="teams"><b class="'+(state.teams?'ok':'')+'"><i></i>'+(state.teams?'Connected to a Teams channel':'Not connected yet')+'</b>'+(state.teams?'<button class="btn btn--sm" id="testTeams">Send a test message</button>':'<span style="font-size:13px;color:#7b766f">Add the Teams webhook in Netlify to switch this on.</span>')+'</div></div>'+
+      '<div class="set"><h4 class="anton">Hourly check key</h4><p class="help">Only needed on the office Mac, in Claude’s browser, so the hourly check can send leads, alerts and social figures here. Paste the CAPTURE_SECRET from Netlify. It is kept in this browser only, never sent to the team or shown again.</p>'+
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input class="inp" id="capKey" type="password" autocomplete="off" placeholder="'+(capKey()?'Saved in this browser':'Paste the key')+'" style="flex:1 1 260px">'+
+        '<button class="btn btn--sm" id="capSave" type="button">Save key</button>'+(capKey()?'<button class="btn btn--sm btn--ghost" id="capClear" type="button">Remove</button>':'')+'</div>'+
+        '<p class="help" style="margin-top:8px">'+(capKey()?'✓ A key is saved in this browser.':'No key saved in this browser.')+'</p></div>'+
       '<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn--ghost" id="cancelSet">Cancel</button><button class="btn btn--ink" id="saveSet">Save changes</button></div>';
     $$('#teamRows .inp',b).forEach(function(inp){inp.oninput=function(){draft.team[inp.dataset.i][inp.dataset.k]=inp.value;};inp.onchange=function(){renderSettings();};});
     $$('[data-del-team]',b).forEach(function(x){x.onclick=function(){draft.team.splice(+x.dataset.delTeam,1);renderSettings();};});
@@ -751,6 +761,12 @@ button{cursor:pointer}
     $('#addTeam').onclick=function(){draft.team.push({name:'',email:'',role:''});renderSettings();var r=$$('#teamRows .inp');if(r.length)r[r.length-3].focus();};
     $('#addType').onclick=function(){draft.types.push({name:'New type',colour:'#9b968e'});renderSettings();};
     $('#cancelSet').onclick=closeSettings;
+    $('#capSave').onclick=function(){var v=$('#capKey').value.trim();if(v.length<24){toast('That key is too short. Paste the full CAPTURE_SECRET.');return;}
+      fetch('/api/intel',{method:'POST',headers:{'content-type':'application/json','x-capture-key':v},body:'{"ping":true}'}).then(function(r){
+        if(r.status===403){toast('Netlify didn’t accept that key. Check it matches CAPTURE_SECRET.');return;}
+        try{localStorage.setItem(CAPK,v);}catch(_){toast('This browser won’t save it.');return;}toast('Key saved in this browser.');renderSettings();
+      }).catch(function(){toast('Couldn’t check the key. Try again.');});};
+    if($('#capClear'))$('#capClear').onclick=function(){try{localStorage.removeItem(CAPK);}catch(_){}toast('Key removed from this browser.');renderSettings();};
     if($('#testTeams'))$('#testTeams').onclick=function(){api('POST',{action:'test-teams'}).then(function(r){toast(r.ok?'Test message sent to Teams.':'Teams didn’t accept the message.');});};
     $('#saveSet').onclick=function(){
       draft.team=draft.team.filter(function(m){return m.name.trim();});
@@ -1118,11 +1134,11 @@ button{cursor:pointer}
     r.onload=function(){
       var data; try{data=JSON.parse(String(r.result||''));}catch(e){toast('That isn’t a leads file.');return;}
       var rows=Array.isArray(data)?data:(data&&Array.isArray(data.leads)?data.leads:[]);
-      var bundle=!Array.isArray(data)&&data&&(data.social||data.linkedin||data.competitors||data.alerts||data.stockists);
+      var bundle=!Array.isArray(data)&&data&&(data.ga||data.social||data.linkedin||data.competitors||data.alerts||data.stockists);
       if(!rows.length&&!bundle){toast('That file has no leads in it.');return;}
       var msg=[];
       (rows.length?lapi('POST',{action:'seed',leads:rows}).then(function(res){if(!res||!res.ok)throw new Error('seed');msg.push(res.added+' leads imported'+(res.skipped?' ('+res.skipped+' already here)':''));}):Promise.resolve())
-      .then(function(){if(!bundle)return;return iapi('POST',{action:'import',social:data.social,linkedin:data.linkedin,competitors:data.competitors,alerts:data.alerts,stockists:data.stockists}).then(function(res){if(!res||!res.ok)throw new Error('intel');msg.push(res.alerts+' alerts'+(res.saved.length?', '+res.saved.join(', ')+' figures':'')+(res.stockists?', '+res.stockists+' stockists':''));});})
+      .then(function(){if(!bundle)return;return iapi('POST',{action:'import',social:data.social,linkedin:data.linkedin,competitors:data.competitors,ga:data.ga,alerts:data.alerts,stockists:data.stockists}).then(function(res){if(!res||!res.ok)throw new Error('intel');msg.push(res.alerts+' alerts'+(res.saved.length?', '+res.saved.join(', ')+' figures':'')+(res.stockists?', '+res.stockists+' stockists':''));});})
       .then(function(){toast((msg.join('; ')||'Nothing new')+'.');return Promise.all([loadLeads(),bundle?loadIntel():null]);})
       .catch(function(){toast('The import didn’t work. Try again.');});
     };
@@ -1259,7 +1275,18 @@ button{cursor:pointer}
     return {days:days,get:get,rows:d.filter(function(r){return days.indexOf(r.date)>=0;})};
   }
   function socialLeads(since){return leads.filter(function(l){return /facebook|instagram|linkedin|social/i.test(l.source||'')&&!vendorish(l)&&(!since||(l.first_seen||'')>=since);});}
+  function renderGA(){
+    var g=intel.ga;
+    if(!g||!g.period28){$('#gaK').innerHTML='';$('#gaCh').innerHTML='';$('#gaPages').innerHTML='<div class="empty">No Google Analytics figures yet. They arrive with the daily check.</div>';$('#gaNote').textContent='';return;}
+    var p=g.period28;
+    $('#gaK').innerHTML=[[nf(p.sessions),'Visits (sessions)'],[nf(p.users),'People'],[pct(p.engagement_rate),'Engaged'],[nf(p.leads),'Enquiries tracked']].map(function(k){return '<div><b>'+k[0]+'</b><span>'+k[1]+'</span></div>';}).join('');
+    var ch=(g.channels28||[]);
+    $('#gaCh').innerHTML=ch.length?'<tr><th>Channel</th><th class="n">Visits</th><th class="n">Engaged</th><th class="n">Enquiries</th></tr>'+ch.map(function(c){return '<tr><td>'+esc(c.channel)+'</td><td class="n">'+nf(c.sessions)+'</td><td class="n">'+pct(c.engagement_rate)+'</td><td class="n">'+nf(c.leads)+'</td></tr>';}).join(''):'<tr><td class="empty">No channels yet.</td></tr>';
+    $('#gaPages').innerHTML=bars((g.pages28||[]).slice(0,8).map(function(x){return [x.path,x.views];}),'#2f6f9e');
+    $('#gaNote').textContent=fmtDay(p.start||'')+' to '+fmtDay(p.end||'')+'. Google Analytics only counts visitors who accept cookies, so it sees fewer people than the lead finder; enquiries are counted when a form lands on /thank-you.';
+  }
   function renderSocial(){
+    renderGA();
     var s=intel.social, li=intel.linkedin||{};
     if(!s){noData('#sEmpty','social figures');['#sBanner','#sstats'].forEach(function(id){$(id).innerHTML='';});return;}
     $('#sEmpty').innerHTML='';
@@ -1397,6 +1424,8 @@ button{cursor:pointer}
     }
     if(ls.followers)soc.push('LinkedIn: '+nf(ls.followers)+' followers, '+nf(ls.new_followers)+' new and '+nf(ls.page_views)+' page views in '+(ls.period||'the last 30 days'));
     soc.push('Page views on our site from social: '+web.length);
+    var g7=intel.ga&&intel.ga.period7;
+    if(g7)soc.push('Website (Google Analytics, '+fmtDay(g7.start)+' to '+fmtDay(g7.end)+'): '+nf(g7.sessions)+' visits, '+nf(g7.leads)+' enquiries tracked'+((intel.ga.channels7||[]).length?'; top channel '+intel.ga.channels7[0].channel+' ('+nf(intel.ga.channels7[0].sessions)+')':''));
     if(posts[0])soc.push('Best post: "'+String(posts[0].title||'').slice(0,90)+'" ('+posts[0].type+', '+fmtDay(posts[0].date)+'): '+nf(posts[0].views)+' views, '+nf(posts[0].interactions)+' interactions');
     sec('Views, clicks and followers',soc,'No social figures for this week yet.');
     $('#report').innerHTML=h; reportText=t.join('\n');
