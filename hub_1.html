@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Enquiry Hub · DELI LITES</title>
+<link rel="icon" href="https://images.squarespace-cdn.com/content/v1/693bf65f7862fe23518f7461/f6d60dd1-1875-4e87-8961-72437c33fc15/DL+BLACK.png?format=100w">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2c2926;--dark:#161616;--cream:#f3f1ec;--line:rgba(44,41,38,.12);--green:#b7d05c;--blue:#69b0df;--red:#ef3340;--yellow:#fdd505;--muted:#7b766f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.anton{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+.hidden{display:none!important}
+
+/* LOGIN */
+.login{min-height:100vh;display:grid;place-items:center;background:var(--dark);padding:24px;position:relative;overflow:hidden}
+.login::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%)}
+.login__card{position:relative;width:100%;max-width:420px;color:#fff}
+.login__logo{width:84px;height:84px;filter:invert(1);display:block;margin:0 0 28px}
+.login h1{font-size:64px;line-height:.92;margin:0 0 10px}
+.login h1 span{color:var(--green)}
+.login p{margin:0 0 30px;opacity:.75}
+.login label{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px;opacity:.75}
+.login input{width:100%;height:54px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;padding:0 18px;margin:0 0 18px;outline:none}
+.login input:focus{border-color:var(--green)}
+.login .err{color:#ff8a92;font-weight:600;margin:-6px 0 14px;min-height:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink);transition:background .15s,color .15s,transform .15s}
+.btn:active{transform:scale(.97)}
+.btn--green{background:var(--green);border-color:var(--green);color:var(--ink)}
+.btn--ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn--ghost{border-color:transparent}
+.btn--ghost:hover{background:rgba(44,41,38,.07)}
+.btn--sm{min-height:34px;padding:0 14px;font-size:11.5px}
+.login .btn{width:100%;min-height:54px}
+
+/* APP */
+.top{position:sticky;top:0;z-index:20;background:var(--dark);color:#fff}
+.top__in{max-width:1500px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:16px}
+.top__logo{width:44px;height:44px;filter:invert(1)}
+.top__title{font-size:26px;line-height:1}
+.top__title span{color:var(--green)}
+.top__sync{font-size:12px;opacity:.6;margin-left:6px;display:flex;align-items:center;gap:6px}
+.top__sync i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+.top__sp{flex:1}
+.top .btn{color:#fff;border-color:rgba(255,255,255,.35)}
+.top .btn:hover{background:#fff;color:var(--ink)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.85}
+
+.wrap{max-width:1500px;margin:0 auto;padding:28px 28px 60px}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:6px 0 24px}
+.hello h2{font-size:clamp(40px,4.4vw,64px);line-height:.95;margin:0}
+.hello p{margin:8px 0 0;color:var(--muted);font-size:16px}
+
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 22px}
+.stat{background:#fff;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.stat b{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:44px;line-height:1}
+.stat span{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stat--new{background:var(--dark);color:#fff;border-color:var(--dark)}
+.stat--new span{color:rgba(255,255,255,.65)}
+.stat--new b{color:var(--green)}
+.stat--warn b{color:var(--red)}
+.stat .pulse{position:absolute;top:18px;right:18px;width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(183,208,92,.7)}100%{box-shadow:0 0 0 14px rgba(183,208,92,0)}}
+
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 18px}
+.search{flex:1 1 260px;max-width:360px;height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 18px 0 42px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b766f' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:16px center}
+.search:focus,.sel:focus{border-color:var(--ink)}
+.sel{height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 36px 0 16px;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c2926' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 14px center;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* BOARD */
+.tabs{display:none}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.col{background:rgba(44,41,38,.05);border-radius:22px;padding:14px;min-height:300px;transition:background .15s,box-shadow .15s}
+.col.drop{background:rgba(105,176,223,.16);box-shadow:inset 0 0 0 2px var(--blue)}
+.col__head{display:flex;align-items:center;gap:10px;padding:4px 6px 14px}
+.col__head h3{margin:0;font-size:22px}
+.col__head .n{min-width:28px;height:24px;padding:0 8px;border-radius:999px;background:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.col__head .dot{width:10px;height:10px;border-radius:50%}
+.col__list{display:flex;flex-direction:column;gap:10px}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:14px}
+.empty b{display:block;font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:22px;color:var(--ink);opacity:.35;text-transform:uppercase;margin-bottom:4px}
+
+.card{position:relative;background:#fff;border-radius:16px;padding:16px 16px 14px 20px;border:1px solid var(--line);cursor:pointer;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(44,41,38,.12)}
+.card.dragging{opacity:.4}
+.card.fresh{animation:fresh 2.4s ease}
+@keyframes fresh{0%,40%{box-shadow:0 0 0 3px var(--green)}100%{box-shadow:0 0 0 0 transparent}}
+.card__top{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:color-mix(in srgb,var(--c) 22%,#fff);color:var(--ink)}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.age{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.age.late{color:var(--red);font-weight:700}
+.card h4{margin:0;font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:21px;line-height:1.05;text-transform:uppercase}
+.card .co{font-size:13px;color:var(--muted);margin-top:2px}
+.card p{margin:8px 0 0;font-size:13.5px;color:#4a4641;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card__foot{display:flex;align-items:center;gap:8px;margin-top:12px}
+.av{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:var(--ink);flex:none}
+.av--none{background:transparent;border:1.5px dashed rgba(44,41,38,.35);color:var(--muted)}
+.card__owner{font-size:12.5px;font-weight:600}
+.card__icons{margin-left:auto;display:flex;gap:8px;color:var(--muted);font-size:12px}
+
+/* DRAWER */
+.shade{position:fixed;inset:0;background:rgba(22,22,22,.5);backdrop-filter:blur(3px);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.shade.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;z-index:50;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none;box-shadow:-30px 0 60px rgba(0,0,0,.2)}
+.dr__head{background:var(--dark);color:#fff;padding:22px 26px 24px;position:relative}
+.dr__head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--c)}
+.dr__close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:20px;line-height:1}
+.dr__head .tag{background:var(--c);color:var(--ink)}
+.dr__head h2{margin:14px 0 4px;font-size:40px;line-height:.95;padding-right:40px}
+.dr__head .co{opacity:.75}
+.dr__meta{margin-top:10px;font-size:13px;opacity:.65}
+.dr__body{flex:1;overflow:auto;padding:22px 26px 30px}
+.dr__actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--cream);border-radius:999px;padding:4px;margin:0 0 16px}
+.seg button{height:40px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button[data-s="new"].on{background:var(--green);color:var(--ink)}
+.seg button[data-s="progress"].on{background:var(--blue);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 24px}
+.row2 label{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.row2 .sel{width:100%}
+.sec{margin:0 0 26px}
+.sec h5{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.msg{background:var(--cream);border-radius:16px;padding:18px 20px;font-size:15.5px;line-height:1.6;white-space:pre-wrap}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:8px 14px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;word-break:break-word}
+.notes{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+.note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.note small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.addnote{display:flex;gap:8px}
+.addnote textarea{flex:1;min-height:46px;max-height:160px;border-radius:14px;border:1px solid var(--line);padding:12px 14px;resize:vertical;outline:none}
+.hist{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.hist li{position:relative;padding:0 0 12px 12px;font-size:13px}
+.hist li::before{content:"";position:absolute;left:-19px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.hist small{color:var(--muted);margin-left:6px}
+.danger{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.danger .btn{border-color:rgba(239,51,64,.5);color:#c0202c}
+.danger .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+
+/* IMPORT */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:2px dashed rgba(44,41,38,.25);border-radius:20px;padding:44px 20px;background:var(--cream);cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--blue);background:#e9f4fb}
+.drop b{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:26px;text-transform:uppercase}
+.drop span{color:var(--muted);font-size:14px}
+.steps{margin:0 0 22px;padding:0 0 0 20px;color:#4a4641;font-size:14px;line-height:1.7}
+.found{background:var(--dark);color:#fff;border-radius:18px;padding:20px 22px;margin:0 0 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.found b{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:46px;line-height:1;color:var(--green)}
+.found span{opacity:.8}
+.prev{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:8px}
+.prev li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center}
+.prev li em{font-style:normal;color:var(--muted);margin-left:auto;font-size:12.5px;white-space:nowrap}
+.as{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 22px}
+.as label{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:13.5px;cursor:pointer}
+.as input{accent-color:#2c2926}
+
+/* SETTINGS */
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;pointer-events:none;opacity:0;transition:opacity .2s}
+.modal.on{opacity:1;pointer-events:auto}
+.modal__box{width:min(760px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:24px;box-shadow:0 40px 80px rgba(0,0,0,.3)}
+.modal__head{position:sticky;top:0;background:#fff;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-bottom:1px solid var(--line)}
+.modal__head h2{margin:0;font-size:34px;line-height:1}
+.modal__body{padding:22px 26px 28px}
+.set h4{margin:0 0 6px;font-size:22px}
+.set p.help{margin:0 0 14px;color:var(--muted);font-size:14px}
+.set{margin:0 0 30px}
+.grid3{display:grid;grid-template-columns:1.2fr 1.4fr 1fr 36px;gap:8px;align-items:center;margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:0 0 8px}
+.inp{height:42px;border-radius:12px;border:1px solid var(--line);padding:0 12px;outline:none;width:100%;background:#fff}
+.inp:focus{border-color:var(--ink)}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px}
+.typerow{display:grid;grid-template-columns:42px 1fr 1fr 36px;gap:8px;align-items:center;margin:0 0 8px}
+.typerow input[type=color]{width:42px;height:42px;border:0;padding:0;background:none;border-radius:12px}
+.teams{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--cream);border-radius:16px;padding:14px 16px}
+.teams b{display:inline-flex;align-items:center;gap:8px}
+.teams b i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.teams b.ok i{background:#3aa04a}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;background:var(--dark);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:80;transition:all .3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(n+4){display:none}}
+@media (max-width:820px){
+  .top__in{padding:12px 16px;gap:10px}.top__title{font-size:22px}.top__sync,.who{display:none}
+  .wrap{padding:20px 16px 50px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:14px}.stat b{font-size:32px}.stat span{font-size:10px;letter-spacing:.08em}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:999px;padding:4px;margin:0 0 14px;border:1px solid var(--line)}
+  .tabs button{height:40px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .board{grid-template-columns:1fr}.col{display:none;background:transparent;padding:0}.col.show{display:block}.col__head{display:none}
+  .grid3{grid-template-columns:1fr 1fr 36px}.grid3 .role{display:none}
+  .kv{grid-template-columns:110px 1fr}
+}
+/* VIEWS: Enquiries / Leads / Insights */
+.views{display:inline-grid;grid-auto-flow:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 20px}
+.views button{height:40px;padding:0 20px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
+.views button.on{background:var(--ink);color:#fff}
+.views button .n{min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--green);color:var(--ink);font-size:11px;display:inline-grid;place-items:center}
+
+/* LEADS */
+.lstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 22px}
+.hot{margin:0 0 20px}
+.hot h3{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:10px}
+.hot h3 .pulse{position:static;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulseR 1.6s infinite}
+@keyframes pulseR{0%{box-shadow:0 0 0 0 rgba(239,51,64,.6)}100%{box-shadow:0 0 0 12px rgba(239,51,64,0)}}
+.hot__row{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.hot__row .card{flex:0 0 280px;scroll-snap-align:start}
+.hot__none{color:var(--muted);font-size:14px;background:#fff;border:1px dashed var(--line);border-radius:16px;padding:16px 18px}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.mapcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;position:relative}
+.map{position:relative;width:100%;height:min(72vh,720px);border-radius:16px;overflow:hidden;background:#e9ecef;touch-action:none;cursor:grab}
+.map.drag{cursor:grabbing}
+.map svg{display:block;width:100%;height:100%}
+.map .land{fill:#fff;stroke:#c9c4bb;stroke-width:1;vector-effect:non-scaling-stroke}
+.map .pin{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.map .pin.sel{stroke-width:3.5}
+.map__ctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.map__ctl button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.map__tip{position:absolute;z-index:3;pointer-events:none;background:var(--dark);color:#fff;border-radius:12px;padding:8px 12px;font-size:12.5px;max-width:240px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.map__tip b{display:block;font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;font-size:15px;letter-spacing:.01em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 4px 2px;font-size:12.5px;font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);background:var(--c)}
+.mapnote{margin:8px 4px 0;font-size:12.5px;color:var(--muted)}
+.llist{display:flex;flex-direction:column;gap:10px;max-height:calc(min(72vh,720px) + 70px);overflow:auto;padding-right:2px}
+.llist .card,.hot__row .card{flex-shrink:0}
+.llist .card h4{font-size:19px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.card .meta b{color:var(--ink);font-weight:600}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.pill--high{border-color:var(--red);color:#c0202c}
+.pill--yes{background:var(--green);border-color:var(--green)}
+.lcount{font-size:13px;color:var(--muted);margin:0 0 10px}
+
+/* INSIGHTS */
+.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.ibox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+.ibox h3{margin:0 0 14px;font-size:22px}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(100px,40%) 1fr 34px;gap:10px;align-items:center;font-size:13.5px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar em{height:14px;border-radius:999px;background:var(--cream);overflow:hidden;display:block}
+.bar em i{display:block;height:100%;border-radius:999px;background:var(--c,var(--ink))}
+.bar b{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:18px;text-align:right}
+
+/* LEAD DRAWER extras */
+.lseg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.lseg button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.lseg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.lseg button.on[data-s="New"]{background:var(--green);border-color:var(--green);color:var(--ink)}
+.lseg button.on[data-s="Contacted"],.lseg button.on[data-s="Quoted"]{background:var(--blue);border-color:var(--blue);color:var(--ink)}
+.lseg button.on[data-s="Won"]{background:#3aa04a;border-color:#3aa04a}
+.lseg button.on[data-s="Lost"]{background:var(--red);border-color:var(--red)}
+.links{display:flex;flex-direction:column;gap:8px}
+.links button{text-align:left;background:var(--cream);border:0;border-radius:14px;padding:12px 14px;font-size:13.5px}
+.links button small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.limport{margin-top:22px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+@media (max-width:1100px){.lstats{grid-template-columns:repeat(3,minmax(0,1fr))}.lstats .stat:nth-child(n+4){display:none}.lgrid{grid-template-columns:1fr}.llist{max-height:none;overflow:visible}}
+@media (max-width:820px){
+  .views{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  .views button{padding:0 8px;justify-content:center;font-size:11.5px}
+  .lstats{gap:8px}
+  .map{height:58vh;min-height:340px}
+  .mapcard{padding:8px;border-radius:18px}
+  .hot__row .card{flex-basis:78vw}
+  .bar{grid-template-columns:minmax(90px,42%) 1fr 30px}
+  #vLeads .filters .sel{flex:1 1 44%}
+  #openImport{display:none}
+  .top .btn--sm{padding:0 11px;font-size:10.5px;letter-spacing:.05em}
+}
+
+/* ===== INTEL: alerts, social, competitors, weekly report ===== */
+.views{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.views button{white-space:nowrap}
+.views button .n.n--red{background:var(--red);color:#fff}
+.nodata{background:#fff;border:1px dashed var(--line);border-radius:18px;padding:22px 24px;color:var(--muted);font-size:14px;margin:0 0 18px}
+.nodata b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.banner{display:flex;gap:12px;align-items:flex-start;background:#fff4c2;border:1px solid #f0d860;border-radius:16px;padding:12px 16px;margin:0 0 18px;font-size:14px}
+.banner b{display:block}
+.banner ul{margin:4px 0 0;padding-left:18px}
+.asub{font-size:12.5px;color:var(--muted);margin:-8px 0 16px}
+
+/* alerts */
+.alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.acard{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px 22px;overflow:hidden}
+.acard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.acard.done{opacity:.62}
+.acard h4{margin:8px 0 0;font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:20px;line-height:1.1;text-transform:uppercase}
+.acard p{margin:6px 0 0;font-size:13.5px;color:#4a4641}
+.acard__top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.acard__top .age{font-size:12px;color:var(--muted)}
+.acard__foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.acard__foot .sel{height:34px;font-size:12.5px;padding:0 30px 0 12px;background-position:right 10px center}
+.acard__notes{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.acard__notes div{margin-top:4px}
+.acard__notes b{color:var(--ink);font-weight:600}
+.anote{display:flex;gap:6px;margin-top:8px}
+.anote input{flex:1;height:34px;border-radius:999px;border:1px solid var(--line);padding:0 14px;font-size:13px;outline:none}
+
+/* social */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin:0 0 16px}
+.sgrid--2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media (max-width:1100px){.sgrid--2{grid-template-columns:1fr}}
+.ibox .inote{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{font-size:11px;fill:var(--muted)}
+.chart .grid{stroke:var(--line)}
+.chart__tip{position:absolute;pointer-events:none;background:var(--dark);color:#fff;font-size:12px;padding:6px 10px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-110%);z-index:2}
+.ckey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;font-weight:600;margin:0 0 10px}
+.ckey span{display:inline-flex;align-items:center;gap:6px}
+.ckey i{width:14px;height:3px;border-radius:2px;background:var(--c)}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.funnel__row{display:grid;grid-template-columns:minmax(120px,38%) 1fr 64px;gap:10px;align-items:center;font-size:13.5px}
+.funnel__row span{font-weight:600}
+.funnel__row em{height:22px;border-radius:8px;background:var(--cream);overflow:hidden;display:block}
+.funnel__row em i{display:block;height:100%;background:var(--c,var(--ink));border-radius:8px;min-width:3px}
+.funnel__row b{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:19px;text-align:right}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:420px}
+.tscroll{overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.kpis div{background:var(--cream);border-radius:14px;padding:10px 12px}
+.kpis b{display:block;font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:26px;line-height:1.05}
+.kpis span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* competitors */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.ccard h4{margin:0;font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;font-size:24px;line-height:1;text-transform:uppercase}
+.ccard .how{font-size:12.5px;color:var(--muted);margin-top:4px}
+.ccard .kpis div{padding:8px 10px}
+.ccard .kpis b{font-size:21px}
+.ccard .kpis div.hit{background:#ffe1e3}
+.ccard details summary{cursor:pointer;font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.ccard details ul{margin:8px 0 0;padding-left:18px;font-size:13px}
+.ccard details li{margin:4px 0}
+.ccard details li small{color:var(--muted)}
+.ccard .last{font-size:12.5px;color:#4a4641}
+.stedit{display:flex;flex-direction:column;gap:8px}
+.strow{display:grid;grid-template-columns:150px 1fr 110px 34px;gap:8px;align-items:center}
+.strow input,.strow select{height:38px;border-radius:12px;border:1px solid var(--line);padding:0 10px;font-size:13px;outline:none;background:#fff;min-width:0}
+.strow .x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;line-height:1}
+@media (max-width:640px){.strow{grid-template-columns:1fr 34px}.strow select,.strow input[data-k="region"]{grid-column:1}}
+
+/* weekly report */
+.rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.report{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 30px;max-width:980px}
+.report h2{margin:0;font-size:38px;line-height:1}
+.report .rsub{color:var(--muted);margin:6px 0 22px}
+.report h3{margin:24px 0 10px;font-size:20px;border-top:1px solid var(--line);padding-top:18px}
+.report ul{margin:0;padding-left:18px}
+.report li{margin:4px 0;font-size:14px}
+.report .kpis{margin:0 0 6px}
+@media print{
+  .top,.views,.hello,.rbar,#vEnq,#vLeads,#vIns,#vAlerts,#vSocial,#vComp,.toast,.shade,.drawer{display:none!important}
+  #vReport{display:block!important}
+  html,body{background:#fff}
+  .wrap{padding:0}
+  .report{border:0;padding:0;max-width:none}
+}
+@media (max-width:820px){.alist,.cgrid{grid-template-columns:1fr}.report{padding:20px}}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="login" id="login">
+  <form class="login__card" id="loginForm" autocomplete="on">
+    <img class="login__logo" src="https://images.squarespace-cdn.com/content/v1/693bf65f7862fe23518f7461/f6d60dd1-1875-4e87-8961-72437c33fc15/DL+BLACK.png?format=300w" alt="DELI LITES">
+    <h1 class="anton">Enquiry<br><span>Hub.</span></h1>
+    <p>Every enquiry from delilites.com, in one place, with the right person on it.</p>
+    <label for="lgName">Your name</label>
+    <input id="lgName" name="name" autocomplete="name" placeholder="e.g. Barry" required>
+    <label for="lgPw">Team password</label>
+    <input id="lgPw" name="password" type="password" autocomplete="current-password" required>
+    <div class="err" id="lgErr"></div>
+    <button class="btn btn--green" type="submit">Open the hub</button>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="top"><div class="top__in">
+    <img class="top__logo" src="https://images.squarespace-cdn.com/content/v1/693bf65f7862fe23518f7461/f6d60dd1-1875-4e87-8961-72437c33fc15/DL+BLACK.png?format=200w" alt="DELI LITES">
+    <div class="top__title anton">Enquiry <span>Hub</span></div>
+    <div class="top__sync" id="sync"><i></i><span>Live</span></div>
+    <div class="top__sp"></div>
+    <div class="who" id="who"></div>
+    <button class="btn btn--sm" id="openImport">Import</button>
+    <button class="btn btn--sm" id="openSettings">Team &amp; routing</button>
+    <button class="btn btn--sm btn--ghost" id="signOut" style="color:#fff">Sign out</button>
+  </div></header>
+
+  <main class="wrap">
+    <div class="hello">
+      <div><h2 class="anton" id="hello">Morning</h2><p id="helloSub">Here’s what’s come in from the website.</p></div>
+    </div>
+
+    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social</button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
+
+    <section id="vEnq">
+    <div class="stats" id="stats"></div>
+
+    <div class="filters">
+      <input class="search" id="q" type="search" placeholder="Search names, companies, messages">
+      <select class="sel" id="ownerFilter"></select>
+      <div class="chips" id="typeChips"></div>
+    </div>
+
+    <div class="tabs" id="tabs"><button data-t="new" class="on">New</button><button data-t="progress">In progress</button><button data-t="done">Done</button></div>
+    <div class="board" id="board"></div>
+    </section>
+
+    <!-- LEADS -->
+    <section id="vLeads" class="hidden">
+      <div class="lstats stats" id="lstats"></div>
+      <div class="hot">
+        <h3 class="anton"><i class="pulse"></i>Hot right now</h3>
+        <div class="hot__row" id="hotRow"></div>
+      </div>
+      <div class="filters">
+        <input class="search" id="lq" type="search" placeholder="Search companies, towns, notes">
+        <select class="sel" id="lView" aria-label="Which leads">
+          <option value="sales">Sales leads</option>
+          <option value="browsing">Browsing, no enquiry</option>
+          <option value="enquired">Have enquired</option>
+          <option value="customers">Existing customers</option>
+          <option value="mine">Mine</option>
+          <option value="vendors">Vendors, recruiters, competitors</option>
+          <option value="all">Everything</option>
+        </select>
+        <select class="sel" id="lStatus" aria-label="Status">
+          <option value="">Any status</option><option>New</option><option>Contacted</option><option>Quoted</option><option>Won</option><option>Lost</option><option>Not a lead</option>
+        </select>
+        <select class="sel" id="lPrio" aria-label="Priority">
+          <option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+      </div>
+      <div class="lgrid">
+        <div class="mapcard">
+          <div class="map" id="map">
+            <div class="map__ctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset map" style="font-size:13px">⤢</button></div>
+            <svg id="mapSvg" viewBox="0 0 1000 1100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of Ireland and Great Britain with a pin for each lead"><g id="mapG"><path class="land" id="mapLand" d=""/><g id="mapPins"></g></g></svg>
+            <div class="map__tip hidden" id="mapTip"></div>
+          </div>
+          <div class="legend"><span style="--c:#b7d05c"><i></i>Enquired</span><span style="--c:#fdd505"><i></i>Browsing, no enquiry</span><span style="--c:#69b0df"><i></i>Existing customer</span><span style="--c:#ef3340"><i></i>Competitor</span></div>
+          <p class="mapnote" id="mapNote">Scroll or pinch to zoom, drag to move. Visitors are placed by their internet provider’s town, so pins are approximate.</p>
+        </div>
+        <div>
+          <p class="lcount" id="lcount"></p>
+          <div class="llist" id="llist"></div>
+        </div>
+      </div>
+      <div class="limport"><span>Moving leads, alerts, social and competitor figures over from the old tracker?</span><label class="btn btn--sm">Import tracker file<input type="file" id="leadFile" accept=".json,application/json" hidden></label></div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section id="vIns" class="hidden">
+      <div class="lstats stats" id="istats"></div>
+      <div class="igrid">
+        <div class="ibox"><h3 class="anton">Where they come from</h3><div id="iSource"></div></div>
+        <div class="ibox"><h3 class="anton">What they want</h3><div id="iInterest"></div></div>
+        <div class="ibox"><h3 class="anton">Where they are with us</h3><div id="iStatus"></div></div>
+        <div class="ibox"><h3 class="anton">Who they are</h3><div id="iKind"></div></div>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section id="vAlerts" class="hidden">
+      <div class="lstats stats" id="astats"></div>
+      <div class="filters">
+        <div class="chips" id="aChips"></div>
+        <select class="sel" id="aOwner" aria-label="Whose alerts"><option value="">Everyone’s</option><option value="mine">Mine</option><option value="none">Not assigned</option></select>
+      </div>
+      <p class="asub" id="aSub"></p>
+      <div class="alist" id="alist"></div>
+    </section>
+
+    <!-- SOCIAL -->
+    <section id="vSocial" class="hidden">
+      <div id="sEmpty"></div>
+      <div id="sBanner"></div>
+      <div class="lstats stats" id="sstats"></div>
+      <div class="sgrid sgrid--2">
+        <div class="ibox"><h3 class="anton">Views per day</h3><div class="ckey" id="sKey"></div><div class="chart" id="sChart"></div><p class="inote" id="sChartNote"></p></div>
+        <div class="ibox"><h3 class="anton">From a view to a lead</h3><div class="funnel" id="sFunnel"></div><p class="inote">Last 28 days. Site page views from social come from the Squarespace visitor log; leads are businesses in the tracker whose source is a social platform.</p></div>
+      </div>
+      <div class="sgrid">
+        <div class="ibox"><h3 class="anton">Facebook and Instagram</h3><div class="tscroll"><table class="tbl" id="sPlat"></table></div></div>
+        <div class="ibox"><h3 class="anton">LinkedIn page</h3><div class="kpis" id="sLi"></div><h5 style="margin:16px 0 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Who views the page, by job</h5><div id="sLiFn"></div></div>
+      </div>
+      <div class="ibox" style="margin:0 0 16px"><h3 class="anton">Best posts, last 28 days</h3><div class="tscroll"><table class="tbl" id="sPosts"></table></div></div>
+      <div class="sgrid">
+        <div class="ibox"><h3 class="anton">Where followers are</h3><div id="sTowns"></div></div>
+        <div class="ibox"><h3 class="anton">Against similar businesses</h3><div class="tscroll"><table class="tbl" id="sBench"></table></div><p class="inote" id="sBenchNote"></p></div>
+      </div>
+    </section>
+
+    <!-- COMPETITORS -->
+    <section id="vComp" class="hidden">
+      <div id="cEmpty"></div>
+      <div class="lstats stats" id="cstats"></div>
+      <div class="rbar"><button class="btn btn--sm" id="editStockists">Edit where they’re stocked</button><span style="font-size:13px;color:var(--muted)">Switch alerts fire when a business on these lists looks at our website or LinkedIn page.</span></div>
+      <div class="cgrid" id="cgrid"></div>
+      <div class="ibox" style="margin-top:16px"><h3 class="anton">Social: us against them</h3><div class="tscroll"><table class="tbl" id="cSocial"></table></div><p class="inote" id="cSocialNote"></p></div>
+    </section>
+
+    <!-- WEEKLY REPORT -->
+    <section id="vReport" class="hidden">
+      <div class="rbar">
+        <select class="sel" id="rWeek" aria-label="Which week"></select>
+        <button class="btn btn--sm btn--ink" id="rEmail">Email to the team</button>
+        <button class="btn btn--sm" id="rCopy">Copy text</button>
+        <button class="btn btn--sm" id="rPrint">Print or save PDF</button>
+      </div>
+      <p class="asub" id="rTo"></p>
+      <div class="report" id="report"></div>
+    </section>
+  </main>
+</div>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<aside class="drawer" id="ldrawer" aria-hidden="true"></aside>
+
+<div class="modal" id="settings"><div class="modal__box">
+  <div class="modal__head"><h2 class="anton">Team &amp; routing</h2><button class="x" id="closeSettings" aria-label="Close">×</button></div>
+  <div class="modal__body" id="settingsBody"></div>
+</div></div>
+
+<div class="modal" id="importer"><div class="modal__box">
+  <div class="modal__head"><h2 class="anton">Import enquiries</h2><button class="x" id="closeImport" aria-label="Close">×</button></div>
+  <div class="modal__body" id="importBody"></div>
+</div></div>
+
+<div class="modal" id="stModal"><div class="modal__box">
+  <div class="modal__head"><h2 class="anton">Where they’re stocked</h2><button class="x" id="closeSt" aria-label="Close">×</button></div>
+  <div class="modal__body" id="stBody"></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var API='/api/hub', KEY='dl-hub', state={items:[],config:{types:[],team:[],routing:{}},teams:false}, view={q:'',owner:'all',types:[],tab:'new'}, auth=null, openId=null, known=null;
+  var $=function(s,r){return (r||document).querySelector(s);}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
+  var STATUS=[['new','New','#b7d05c'],['progress','In progress','#69b0df'],['done','Done','#2c2926']];
+
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function initials(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();}
+  function colourFor(type){var t=state.config.types.find(function(x){return x.name===type;});return t?t.colour:'#9b968e';}
+  function ago(ts){var s=(Date.now()-ts)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';var d=Math.floor(s/86400);return d===1?'yesterday':d+'d ago';}
+  function when(ts){return new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+  function late(it){return it.status!=='done'&&Date.now()-it.ts>48*3600*1000&&(it.status==='new'||!it.firstResponseTs);}
+  function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on');},2600);}
+  function store(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+  function save(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY);}catch(e){}}
+
+  function api(method,body){
+    return fetch(API,{method:method,headers:{'content-type':'application/json','x-hub-key':auth.pw},body:body?JSON.stringify(Object.assign({by:auth.name},body)):undefined})
+      .then(function(r){if(r.status===401)throw new Error('auth');return r.json();});
+  }
+
+  /* LOGIN */
+  $('#loginForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    auth={name:$('#lgName').value.trim(),pw:$('#lgPw').value};
+    $('#lgErr').textContent='';
+    load(true).then(function(){save(auth);show();}).catch(function(err){$('#lgErr').textContent=err.message==='auth'?'That password isn’t right.':'Couldn’t connect. Try again.';auth=null;});
+  });
+  $('#signOut').addEventListener('click',function(){save(null);location.hash='';location.reload();});
+  function show(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#who').innerHTML='<span class="av" style="background:#b7d05c;color:#2c2926">'+esc(initials(auth.name))+'</span>'+esc(auth.name);greet();render();setInterval(function(){load(false).catch(function(){});},45000);loadIntel().catch(function(){});var sv=null;try{sv=localStorage.getItem(VKEY);}catch(_){}setView(location.hash.length>1?'enq':(sv||'enq'));openFromHash();}
+  function greet(){var h=new Date().getHours();$('#hello').textContent=(h<12?'Morning':h<18?'Afternoon':'Evening')+', '+(auth.name.split(' ')[0]||'team')+'.';}
+
+  function load(first){
+    return api('GET').then(function(d){
+      var before=known; known={}; d.items.forEach(function(i){known[i.id]=1;});
+      var fresh=before?d.items.filter(function(i){return !before[i.id];}):[];
+      state=d; if(!first){render(fresh.map(function(i){return i.id;})); if(fresh.length) toast(fresh.length===1?'New enquiry from '+(fresh[0].name||'the website'):fresh.length+' new enquiries');}
+      if(openId) renderDrawer();
+      $('#sync span').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    });
+  }
+
+  /* FILTERS */
+  $('#q').addEventListener('input',function(){view.q=this.value.toLowerCase();renderBoard();});
+  $('#ownerFilter').addEventListener('change',function(){view.owner=this.value;renderBoard();});
+  $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;view.tab=b.dataset.t;$$('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});renderBoard();});
+
+  function filtered(){
+    return state.items.filter(function(it){
+      if(view.types.length&&view.types.indexOf(it.type)<0)return false;
+      if(view.owner==='mine'&&it.owner!==auth.name)return false;
+      if(view.owner==='none'&&it.owner)return false;
+      if(view.owner!=='all'&&view.owner!=='mine'&&view.owner!=='none'&&it.owner!==view.owner)return false;
+      if(view.q){var hay=[it.name,it.company,it.email,it.message,it.type,it.owner].join(' ').toLowerCase();if(hay.indexOf(view.q)<0)return false;}
+      return true;
+    });
+  }
+
+  function render(freshIds){renderStats();renderFilters();renderBoard(freshIds);}
+  function renderStats(){
+    var it=state.items, month=Date.now()-30*864e5;
+    var n=it.filter(function(i){return i.status==='new';}).length, p=it.filter(function(i){return i.status==='progress';}).length;
+    var d=it.filter(function(i){return i.status==='done'&&(i.doneTs||i.ts)>month;}).length, l=it.filter(late).length;
+    var resp=it.filter(function(i){return i.firstResponseTs;}).map(function(i){return i.firstResponseTs-i.ts;});
+    var avg=resp.length?resp.reduce(function(a,b){return a+b;},0)/resp.length/3600000:null;
+    $('#stats').innerHTML=
+      '<div class="stat stat--new">'+(n?'<i class="pulse"></i>':'')+'<b>'+n+'</b><span>New</span></div>'+
+      '<div class="stat"><b>'+p+'</b><span>In progress</span></div>'+
+      '<div class="stat'+(l?' stat--warn':'')+'"><b>'+l+'</b><span>Waiting 2+ days</span></div>'+
+      '<div class="stat"><b>'+d+'</b><span>Done in 30 days</span></div>'+
+      '<div class="stat"><b>'+(avg==null?'–':avg<1?Math.max(1,Math.round(avg*60))+'m':Math.round(avg)+'h')+'</b><span>Avg first response</span></div>';
+    if(curView==='enq')$('#helloSub').textContent=n?(n===1?'1 new enquiry is waiting for someone.':n+' new enquiries are waiting for someone.'):'All caught up. Nice work.';
+  }
+  function renderFilters(){
+    var o=$('#ownerFilter'), cur=view.owner;
+    o.innerHTML='<option value="all">Everyone</option><option value="mine">Assigned to me</option><option value="none">Not assigned</option>'+state.config.team.map(function(m){return '<option>'+esc(m.name)+'</option>';}).join('');
+    o.value=cur; if(o.value!==cur){view.owner='all';o.value='all';}
+    $('#typeChips').innerHTML=state.config.types.map(function(t){return '<button class="chip'+(view.types.indexOf(t.name)>=0?' on':'')+'" style="--c:'+esc(t.colour)+'" data-type="'+esc(t.name)+'"><i></i>'+esc(t.name)+'</button>';}).join('');
+  }
+  $('#typeChips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;var t=b.dataset.type,i=view.types.indexOf(t);if(i>=0)view.types.splice(i,1);else view.types.push(t);b.classList.toggle('on');renderBoard();});
+
+  function card(it,fresh){
+    return '<article class="card'+(fresh?' fresh':'')+'" draggable="true" data-id="'+esc(it.id)+'" style="--c:'+esc(colourFor(it.type))+'">'+
+      '<div class="card__top"><span class="tag"><i></i>'+esc(it.type)+'</span><span class="age'+(late(it)?' late':'')+'">'+(late(it)?'⚠ ':'')+ago(it.ts)+'</span></div>'+
+      '<h4>'+esc(it.name||'Website enquiry')+'</h4>'+(it.company?'<div class="co">'+esc(it.company)+'</div>':'')+
+      (it.message?'<p>'+esc(it.message)+'</p>':'')+
+      '<div class="card__foot">'+(it.owner?'<span class="av">'+esc(initials(it.owner))+'</span><span class="card__owner">'+esc(it.owner)+'</span>':'<span class="av av--none">+</span><span class="card__owner" style="color:#7b766f">Not assigned</span>')+
+      '<span class="card__icons">'+(it.notes&&it.notes.length?'💬 '+it.notes.length:'')+'</span></div></article>';
+  }
+  function renderBoard(freshIds){
+    var items=filtered();
+    $('#board').innerHTML=STATUS.map(function(s){
+      var list=items.filter(function(i){return i.status===s[0];});
+      if(s[0]==='done') list=list.slice(0,40);
+      return '<section class="col'+(view.tab===s[0]?' show':'')+'" data-status="'+s[0]+'"><div class="col__head"><span class="dot" style="background:'+s[2]+'"></span><h3 class="anton">'+s[1]+'</h3><span class="n">'+list.length+'</span></div>'+
+        '<div class="col__list">'+(list.length?list.map(function(i){return card(i,freshIds&&freshIds.indexOf(i.id)>=0);}).join(''):'<div class="empty"><b>'+(s[0]==='new'?'Inbox zero':'Nothing here')+'</b>'+(s[0]==='new'?'New website enquiries land here.':s[0]==='progress'?'Drag a card here when you start on it.':'Finished enquiries end up here.')+'</div>')+'</div></section>';
+    }).join('');
+  }
+
+  /* DRAG & DROP */
+  var dragId=null;
+  $('#board').addEventListener('dragstart',function(e){var c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId);}catch(_){}});
+  $('#board').addEventListener('dragend',function(e){var c=e.target.closest('.card');if(c)c.classList.remove('dragging');$$('.col').forEach(function(x){x.classList.remove('drop');});});
+  $('#board').addEventListener('dragover',function(e){var col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();$$('.col').forEach(function(x){x.classList.toggle('drop',x===col);});});
+  $('#board').addEventListener('drop',function(e){var col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();setStatus(dragId,col.dataset.status);dragId=null;});
+  $('#board').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)open(c.dataset.id);});
+
+  function patch(id,changes,msg){
+    var it=state.items.find(function(i){return i.id===id;}); if(!it)return;
+    return api('POST',Object.assign({action:'update',id:id},changes)).then(function(r){
+      if(r.item){Object.assign(it,r.item);render();if(openId===id)renderDrawer();if(msg)toast(msg);}
+    }).catch(function(){toast('Couldn’t save. Check your connection.');});
+  }
+  function setStatus(id,s){var it=state.items.find(function(i){return i.id===id;});if(!it||it.status===s)return;it.status=s;renderBoard();patch(id,{status:s},s==='done'?'Nice one. Marked as done.':s==='progress'?'Moved to In progress.':'Moved back to New.');}
+
+  /* DRAWER */
+  function open(id){openId=id;history.replaceState(null,'','#'+id);renderDrawer();$('#drawer').classList.add('on');$('#shade').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');}
+  function close(){openId=null;history.replaceState(null,'',location.pathname);$('#drawer').classList.remove('on');$('#shade').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');}
+  function openFromHash(){var id=location.hash.slice(1);if(id&&state.items.some(function(i){return i.id===id;}))open(id);}
+  $('#shade').addEventListener('click',function(){close();closeSettings();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){close();closeSettings();}});
+
+  function renderDrawer(){
+    var it=state.items.find(function(i){return i.id===openId;}); if(!it){close();return;}
+    var c=colourFor(it.type);
+    var subject='Re: your enquiry to DELI LITES';
+    var bodyTxt='Hi '+((it.name||'').split(' ')[0]||'there')+',\n\nThank you for getting in touch with DELI LITES.\n\n\n\nKind regards,\n'+auth.name+'\nDELI LITES\n\n---\nYour message:\n'+(it.message||'');
+    var mail=it.email?'mailto:'+encodeURIComponent(it.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(bodyTxt):'';
+    var others=(it.fields||[]).filter(function(f){return [it.name,it.email,it.phone,it.company,it.message].indexOf(f.value)<0;});
+    $('#drawer').style.setProperty('--c',c);
+    $('#drawer').innerHTML=
+      '<div class="dr__head" style="--c:'+esc(c)+'"><button class="dr__close" id="drClose" aria-label="Close">×</button>'+
+        '<span class="tag"><i style="background:#2c2926"></i>'+esc(it.type)+'</span>'+
+        '<h2 class="anton">'+esc(it.name||'Website enquiry')+'</h2>'+(it.company?'<div class="co">'+esc(it.company)+'</div>':'')+
+        '<div class="dr__meta">'+when(it.ts)+' · from '+esc(it.page||'the website')+(it.form?' · '+esc(it.form):'')+'</div></div>'+
+      '<div class="dr__body">'+
+        '<div class="dr__actions">'+(mail?'<a class="btn btn--green" href="'+mail+'" id="replyBtn">Reply by email</a>':'')+(it.phone?'<a class="btn" href="tel:'+esc(it.phone.replace(/[^\d+]/g,''))+'">Call '+esc(it.phone)+'</a>':'')+(it.email?'<button class="btn btn--ghost" id="copyEmail">Copy email</button>':'')+'</div>'+
+        '<div class="seg">'+STATUS.map(function(s){return '<button data-s="'+s[0]+'" class="'+(it.status===s[0]?'on':'')+'">'+s[1]+'</button>';}).join('')+'</div>'+
+        '<div class="row2"><div><label for="drOwner">Owner</label><select class="sel" id="drOwner"><option value="">Not assigned</option>'+state.config.team.map(function(m){return '<option'+(m.name===it.owner?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+(it.owner&&!state.config.team.some(function(m){return m.name===it.owner;})?'<option selected>'+esc(it.owner)+'</option>':'')+'</select></div>'+
+        '<div><label for="drType">Type</label><select class="sel" id="drType">'+state.config.types.map(function(t){return '<option'+(t.name===it.type?' selected':'')+'>'+esc(t.name)+'</option>';}).join('')+'</select></div></div>'+
+        (it.message?'<div class="sec"><h5>Message</h5><div class="msg">'+esc(it.message)+'</div></div>':'')+
+        '<div class="sec"><h5>Details</h5><dl class="kv">'+
+          (it.email?'<dt>Email</dt><dd><a href="mailto:'+esc(it.email)+'">'+esc(it.email)+'</a></dd>':'')+
+          (it.phone?'<dt>Phone</dt><dd>'+esc(it.phone)+'</dd>':'')+
+          (it.company?'<dt>Company</dt><dd>'+esc(it.company)+'</dd>':'')+
+          others.map(function(f){return '<dt>'+esc(f.label)+'</dt><dd>'+esc(f.value)+'</dd>';}).join('')+
+        '</dl></div>'+
+        '<div class="sec"><h5>Notes</h5><div class="notes">'+((it.notes||[]).map(function(n){return '<div class="note"><small>'+esc(n.by)+' · '+when(n.ts)+'</small>'+esc(n.text)+'</div>';}).join('')||'<div style="color:#7b766f;font-size:14px">No notes yet. Add what you did, so the team knows.</div>')+'</div>'+
+          '<form class="addnote" id="noteForm"><textarea id="noteTxt" placeholder="e.g. Sent samples and pricing" required></textarea><button class="btn btn--ink" type="submit">Add</button></form></div>'+
+        '<div class="sec"><h5>History</h5><ul class="hist">'+(it.history||[]).slice().reverse().map(function(h){return '<li>'+esc(h.text)+'<small>'+when(h.ts)+'</small></li>';}).join('')+'</ul></div>'+
+        '<div class="danger" id="danger"><button class="btn btn--sm" id="delAsk">Delete enquiry</button></div>'+
+      '</div>';
+    $('#drClose').onclick=close;
+    $$('.seg button',$('#drawer')).forEach(function(b){b.onclick=function(){setStatus(it.id,b.dataset.s);};});
+    $('#drOwner').onchange=function(){patch(it.id,{owner:this.value},this.value?'Assigned to '+this.value+'.':'Unassigned.');};
+    $('#drType').onchange=function(){patch(it.id,{type:this.value},'Type updated.');};
+    $('#noteForm').onsubmit=function(e){e.preventDefault();var t=$('#noteTxt').value.trim();if(t)patch(it.id,{note:t},'Note added.');};
+    if($('#replyBtn'))$('#replyBtn').addEventListener('click',function(){if(it.status==='new'){setTimeout(function(){setStatus(it.id,'progress');},400);}});
+    if($('#copyEmail'))$('#copyEmail').onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(it.email):Promise.reject()).then(function(){toast('Email address copied.');}).catch(function(){toast(it.email);});};
+    $('#delAsk').onclick=function(){$('#danger').innerHTML='<span>Delete this enquiry for everyone? This can’t be undone.</span><button class="btn btn--sm red" id="delYes">Delete</button><button class="btn btn--sm btn--ghost" id="delNo">Cancel</button>';
+      $('#delNo').onclick=renderDrawer;
+      $('#delYes').onclick=function(){api('POST',{action:'delete',id:it.id}).then(function(){state.items=state.items.filter(function(i){return i.id!==it.id;});close();render();toast('Enquiry deleted.');});};};
+  }
+
+  /* SETTINGS */
+  var draft=null;
+  $('#openSettings').addEventListener('click',function(){draft=JSON.parse(JSON.stringify(state.config));if(!draft.hubUrl)draft.hubUrl=location.origin+location.pathname;renderSettings();$('#settings').classList.add('on');$('#shade').classList.add('on');});
+  $('#closeSettings').addEventListener('click',closeSettings);
+  function closeSettings(){$('#settings').classList.remove('on');if(!openId)$('#shade').classList.remove('on');}
+  function renderSettings(){
+    var b=$('#settingsBody');
+    b.innerHTML=
+      '<div class="set"><h4 class="anton">The team</h4><p class="help">Everyone who can be given an enquiry.</p><div id="teamRows">'+
+        draft.team.map(function(m,i){return '<div class="grid3"><input class="inp" data-i="'+i+'" data-k="name" value="'+esc(m.name)+'" placeholder="Name"><input class="inp" data-i="'+i+'" data-k="email" value="'+esc(m.email)+'" placeholder="Email"><input class="inp role" data-i="'+i+'" data-k="role" value="'+esc(m.role||'')+'" placeholder="Role"><button class="x" data-del-team="'+i+'" aria-label="Remove">×</button></div>';}).join('')+
+      '</div><button class="btn btn--sm" id="addTeam">+ Add person</button></div>'+
+      '<div class="set"><h4 class="anton">Who gets what</h4><p class="help">New enquiries of each type are assigned to this person automatically.</p>'+
+        draft.types.map(function(t){return '<div class="grid2"><span class="tag" style="--c:'+esc(t.colour)+';height:42px;justify-content:flex-start;font-size:12px"><i></i>'+esc(t.name)+'</span><select class="sel" data-route="'+esc(t.name)+'"><option value="">Not assigned</option>'+draft.team.map(function(m){return '<option'+(draft.routing[t.name]===m.name?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+'</select></div>';}).join('')+
+      '</div>'+
+      '<div class="set"><h4 class="anton">Enquiry types</h4><p class="help">Match these to the options in the “Enquiry type” dropdown on your website forms.</p><div id="typeRows">'+
+        draft.types.map(function(t,i){return '<div class="typerow"><input type="color" data-ti="'+i+'" value="'+esc(t.colour)+'"><input class="inp" data-ti="'+i+'" data-tk="name" value="'+esc(t.name)+'"><span></span><button class="x" data-del-type="'+i+'" aria-label="Remove">×</button></div>';}).join('')+
+      '</div><button class="btn btn--sm" id="addType">+ Add type</button></div>'+
+      '<div class="set"><h4 class="anton">Teams alerts</h4><div class="teams"><b class="'+(state.teams?'ok':'')+'"><i></i>'+(state.teams?'Connected to a Teams channel':'Not connected yet')+'</b>'+(state.teams?'<button class="btn btn--sm" id="testTeams">Send a test message</button>':'<span style="font-size:13px;color:#7b766f">Add the Teams webhook in Netlify to switch this on.</span>')+'</div></div>'+
+      '<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn--ghost" id="cancelSet">Cancel</button><button class="btn btn--ink" id="saveSet">Save changes</button></div>';
+    $$('#teamRows .inp',b).forEach(function(inp){inp.oninput=function(){draft.team[inp.dataset.i][inp.dataset.k]=inp.value;};inp.onchange=function(){renderSettings();};});
+    $$('[data-del-team]',b).forEach(function(x){x.onclick=function(){draft.team.splice(+x.dataset.delTeam,1);renderSettings();};});
+    $$('[data-route]',b).forEach(function(s){s.onchange=function(){draft.routing[s.dataset.route]=s.value;};});
+    $$('#typeRows input',b).forEach(function(inp){inp.oninput=function(){var t=draft.types[inp.dataset.ti];if(inp.type==='color')t.colour=inp.value;else{var old=t.name;t.name=inp.value;if(draft.routing[old]!=null){draft.routing[t.name]=draft.routing[old];delete draft.routing[old];}}};inp.onchange=function(){renderSettings();};});
+    $$('[data-del-type]',b).forEach(function(x){x.onclick=function(){draft.types.splice(+x.dataset.delType,1);renderSettings();};});
+    $('#addTeam').onclick=function(){draft.team.push({name:'',email:'',role:''});renderSettings();var r=$$('#teamRows .inp');if(r.length)r[r.length-3].focus();};
+    $('#addType').onclick=function(){draft.types.push({name:'New type',colour:'#9b968e'});renderSettings();};
+    $('#cancelSet').onclick=closeSettings;
+    if($('#testTeams'))$('#testTeams').onclick=function(){api('POST',{action:'test-teams'}).then(function(r){toast(r.ok?'Test message sent to Teams.':'Teams didn’t accept the message.');});};
+    $('#saveSet').onclick=function(){
+      draft.team=draft.team.filter(function(m){return m.name.trim();});
+      api('POST',{action:'config',config:draft}).then(function(r){state.config=r.config;closeSettings();render();toast('Saved.');}).catch(function(){toast('Couldn’t save settings.');});
+    };
+  }
+
+  /* IMPORT */
+  function parseCSV(text){
+    var rows=[],row=[],cell='',q=false,i=0,c;
+    text=text.replace(/^﻿/,'');
+    for(;i<text.length;i++){c=text[i];
+      if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+      else if(c==='"')q=true;
+      else if(c===','){row.push(cell);cell='';}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';}
+      else cell+=c;}
+    if(cell!==''||row.length){row.push(cell);rows.push(row);}
+    return rows.filter(function(r){return r.some(function(x){return x.trim();});});
+  }
+  function toTs(v){
+    if(!v)return null; v=v.trim();
+    var m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
+    if(m){var y=+m[3];if(y<100)y+=2000;var h=+(m[4]||0);if(m[7]){if(/pm/i.test(m[7])&&h<12)h+=12;if(/am/i.test(m[7])&&h===12)h=0;}
+      return new Date(y,+m[2]-1,+m[1],h,+(m[5]||0),+(m[6]||0)).getTime();}
+    var t=Date.parse(v); return isNaN(t)?null:t;
+  }
+  var imp=null;
+  $('#openImport').addEventListener('click',function(){imp=null;renderImport();$('#importer').classList.add('on');$('#shade').classList.add('on');});
+  $('#closeImport').addEventListener('click',closeImport);
+  function closeImport(){$('#importer').classList.remove('on');if(!openId&&!$('#settings').classList.contains('on'))$('#shade').classList.remove('on');}
+  $('#shade').addEventListener('click',closeImport);
+  function readFile(file){
+    var r=new FileReader();
+    r.onload=function(){
+      var rows=parseCSV(String(r.result||''));
+      if(rows.length<2){toast('That file has no enquiries in it.');return;}
+      var head=rows[0].map(function(h){return h.trim();});
+      var body=rows.slice(1);
+      var dateCol=head.findIndex(function(h){return /submitted|date|time|created|^[A-Za-z]+\/[A-Za-z_]+$/i.test(h);});
+      if(dateCol<0){dateCol=head.findIndex(function(h,i){var ok=body.slice(0,10).filter(function(r){return /\d/.test(r[i]||'')&&toTs(r[i]);}).length;return ok>=Math.min(3,body.length);});}
+      var items=body.map(function(r){
+        var fields=[];head.forEach(function(h,i){if(i===dateCol||!h)return;var v=(r[i]||'').trim();if(v)fields.push({label:h,value:v});});
+        return {ts:dateCol>=0?toTs(r[dateCol]):null,fields:fields};
+      }).filter(function(x){return x.fields.length;});
+      imp={file:file.name,items:items,status:'new'};renderImport();
+    };
+    r.readAsText(file);
+  }
+  function nameOf(f){var g=function(re){var x=f.find(function(y){return re.test(y.label);});return x?x.value:'';};return g(/^name|full name/i)||[g(/first/i),g(/last|surname/i)].filter(Boolean).join(' ')||g(/e-?mail/i)||'Enquiry';}
+  function renderImport(){
+    var b=$('#importBody');
+    if(!imp){
+      b.innerHTML='<ol class="steps"><li>In Squarespace, edit the page with the form (e.g. Contact).</li><li>Click the form, then the pencil › <b>Storage</b> › <b>Export submissions</b>. A .csv file downloads.</li><li>Drop that file here. Repeat for each form.</li></ol>'+
+        '<label class="drop" id="drop"><input type="file" accept=".csv,text/csv" id="csvIn" hidden><b>Drop the CSV here</b><span>or click to choose the file</span></label>'+
+        '<p style="color:#7b766f;font-size:13px;margin:16px 0 0">Anything already on the board is skipped, so it’s safe to import the same file twice.</p>';
+      var d=$('#drop');
+      $('#csvIn').onchange=function(){if(this.files[0])readFile(this.files[0]);};
+      ['dragenter','dragover'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.add('over');});});
+      ['dragleave','drop'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.remove('over');});});
+      d.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)readFile(f);});
+      return;
+    }
+    var dated=imp.items.filter(function(x){return x.ts;}).map(function(x){return x.ts;});
+    var fmt=function(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
+    var range=dated.length?fmt(Math.min.apply(null,dated))+' – '+fmt(Math.max.apply(null,dated)):'No dates found, so they’ll be dated today';
+    b.innerHTML='<div class="found"><b>'+imp.items.length+'</b><div><strong style="display:block">enquiries found</strong><span>'+esc(imp.file)+' · '+esc(range)+'</span></div></div>'+
+      '<ul class="prev">'+imp.items.slice(0,4).map(function(x){return '<li><span class="av">'+esc(initials(nameOf(x.fields)))+'</span>'+esc(nameOf(x.fields))+'<em>'+(x.ts?when(x.ts):'')+'</em></li>';}).join('')+(imp.items.length>4?'<li style="color:#7b766f">+ '+(imp.items.length-4)+' more</li>':'')+'</ul>'+
+      '<div class="set" style="margin-bottom:10px"><h4 class="anton">Put them in</h4><p class="help">Pick Done for ones the team has already dealt with, so only live leads show as New.</p>'+
+      '<div class="as">'+STATUS.map(function(s){return '<label><input type="radio" name="impSt" value="'+s[0]+'"'+(imp.status===s[0]?' checked':'')+'>'+s[1]+'</label>';}).join('')+'</div></div>'+
+      '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn btn--ghost" id="impBack">Choose another file</button><button class="btn btn--ink" id="impGo">Import '+imp.items.length+' enquiries</button></div>';
+    $$('input[name=impSt]',b).forEach(function(r){r.onchange=function(){imp.status=r.value;};});
+    $('#impBack').onclick=function(){imp=null;renderImport();};
+    $('#impGo').onclick=function(){
+      var btn=this;btn.disabled=true;btn.textContent='Importing…';
+      var chunks=[],added=0,skipped=0;for(var i=0;i<imp.items.length;i+=20)chunks.push(imp.items.slice(i,i+20));
+      chunks.reduce(function(p,c){return p.then(function(){return api('POST',{action:'import',status:imp.status,rows:c}).then(function(r){if(!r||r.error||r.errorType)throw new Error('import');added+=r.added||0;skipped+=r.skipped||0;});});},Promise.resolve())
+        .then(function(){closeImport();return load(false);})
+        .then(function(){render();toast(added+' imported'+(skipped?', '+skipped+' already here':'')+'.');})
+        .catch(function(){btn.disabled=false;btn.textContent='Try again';toast('The import didn’t finish. Try again.');});
+    };
+  }
+
+
+  /* ===== LEADS & INSIGHTS ===== */
+  var LAPI='/api/leads', VKEY='dl-hub-view', curView='enq', leads=[], leadsLoaded=false, leadOpen=null;
+  var lview={v:'sales',status:'',prio:'',q:''};
+  var LSTAT=['New','Contacted','Quoted','Won','Lost','Not a lead'], LPRIO=['High','Medium','Low'], LKIND=['Prospect','Existing customer','Vendor / supplier','Recruiter','Competitor'];
+  var PIN={enq:'#b7d05c',browse:'#fdd505',cust:'#69b0df',comp:'#ef3340'};
+  var geo=null, geoLoading=false, proj=null, mt={k:1,x:0,y:0};
+
+  function lapi(method,body){
+    return fetch(LAPI,{method:method,headers:{'content-type':'application/json','x-hub-key':auth.pw},body:body?JSON.stringify(Object.assign({by:auth.name},body)):undefined})
+      .then(function(r){if(r.status===401)throw new Error('auth');return r.json();});
+  }
+  function vendorish(l){return /Vendor|Recruiter|Competitor/.test(l.kind||'');}
+  function closed(l){return /^(Won|Lost|Not a lead)$/.test(l.status||'');}
+  function pinCol(l){return l.kind==='Competitor'?PIN.comp:l.kind==='Existing customer'?PIN.cust:l.enquired==='Yes'?PIN.enq:PIN.browse;}
+  function kindLabel(l){return l.kind==='Prospect'?(l.enquired==='Yes'?'Enquired':'Browsing'):l.kind;}
+  function isoDay(ms){return new Date(ms).toISOString().slice(0,10);}
+  function dayAgo(d){if(!d)return '';var t=Date.parse(d+'T12:00:00Z');if(isNaN(t))return d;var n=Math.round((Date.parse(isoDay(Date.now())+'T12:00:00Z')-t)/864e5);return n<=0?'today':n===1?'yesterday':n<31?n+'d ago':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
+  function isHot(l){
+    if(l.kind!=='Prospect'||l.enquired==='Yes'||closed(l))return false;
+    if((l.hot||0)>=3)return true;
+    return (l.visits||0)>=3&&(l.last_seen||'')>=isoDay(Date.now()-7*864e5);
+  }
+  function hasPin(l){if(l.lat==null||l.lon==null||l.lat===''||l.lon==='')return false;var a=+l.lat,o=+l.lon;return a>49&&a<61&&o>-11.5&&o<2.5;}
+  function lmatch(l){
+    var v=lview.v;
+    if(v==='sales'&&vendorish(l))return false;
+    if(v==='browsing'&&!(l.kind==='Prospect'&&l.enquired!=='Yes'))return false;
+    if(v==='enquired'&&!(l.enquired==='Yes'&&!vendorish(l)))return false;
+    if(v==='customers'&&l.kind!=='Existing customer')return false;
+    if(v==='vendors'&&!vendorish(l))return false;
+    if(v==='mine'&&l.owner!==auth.name)return false;
+    if(lview.status&&l.status!==lview.status)return false;
+    if(lview.prio&&l.priority!==lview.prio)return false;
+    if(lview.q){var hay=[l.org,l.city,l.sector,l.source,l.enquiry,l.owner,l.pages,l.network,(l.notes||[]).map(function(n){return n.text;}).join(' ')].join(' ').toLowerCase();if(hay.indexOf(lview.q)<0)return false;}
+    return true;
+  }
+  function lfiltered(){return leads.filter(lmatch);}
+
+  /* view switching */
+  $('#views').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v);});
+  function setView(v){
+    if(['enq','leads','ins','alerts','social','comp','report'].indexOf(v)<0)v='enq';
+    curView=v; try{localStorage.setItem(VKEY,v);}catch(_){}
+    $$('#views button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
+    $('#vEnq').classList.toggle('hidden',v!=='enq');
+    $('#vLeads').classList.toggle('hidden',v!=='leads');
+    $('#vIns').classList.toggle('hidden',v!=='ins');
+    ['alerts','social','comp','report'].forEach(function(k){$('#v'+{alerts:'Alerts',social:'Social',comp:'Comp',report:'Report'}[k]).classList.toggle('hidden',v!==k);});
+    if(['alerts','social','comp','report'].indexOf(v)>=0){if(intelLoaded)renderIntelAll();else loadIntel().catch(function(){toast('Couldn’t load alerts and social figures.');});}
+    if(v==='enq'){renderStats();}
+    else{
+      setLeadSub();
+      if(!leadsLoaded)loadLeads().then(function(){if(intelLoaded)renderIntelAll();}).catch(function(){toast('Couldn’t load leads. Check your connection.');});
+      if(v==='leads'){loadGeo();requestAnimationFrame(drawMap);}
+    }
+  }
+  function setLeadSub(){
+    if(curView==='enq')return;
+    if(['alerts','social','comp','report'].indexOf(curView)>=0){$('#helloSub').textContent=intelSub(curView);return;}
+    if(!leadsLoaded){$('#helloSub').textContent='Loading leads…';return;}
+    var h=leads.filter(isHot).length, b=leads.filter(function(l){return l.kind==='Prospect'&&l.enquired!=='Yes'&&!closed(l);}).length;
+    $('#helloSub').textContent=curView==='ins'?'How leads are reaching us, and what they want.':(h?(h===1?'1 organisation is browsing hard without enquiring.':h+' organisations are browsing hard without enquiring.'):b+' organisations have browsed the site without enquiring.');
+  }
+  function loadLeads(){
+    return lapi('GET').then(function(d){leads=d.leads||[];leadsLoaded=true;renderLeadsAll();if(leadOpen)renderLeadDrawer();});
+  }
+  setInterval(function(){if(auth&&curView!=='enq'&&leadsLoaded&&!leadOpen)loadLeads().catch(function(){});},60000);
+
+  function renderLeadsAll(){
+    var hot=leads.filter(isHot).length, badge=$('#hotBadge');
+    badge.textContent=hot; badge.classList.toggle('hidden',!hot);
+    setLeadSub(); renderLStats(); renderHot(); renderLList(); drawMap(); renderInsights();
+  }
+
+  /* filters */
+  $('#lq').addEventListener('input',function(){lview.q=this.value.toLowerCase().trim();renderLList();drawMap();});
+  $('#lView').addEventListener('change',function(){lview.v=this.value;renderLList();drawMap();});
+  $('#lStatus').addEventListener('change',function(){lview.status=this.value;renderLList();drawMap();});
+  $('#lPrio').addEventListener('change',function(){lview.prio=this.value;renderLList();drawMap();});
+
+  function lstatBox(n,label,cls){return '<div class="stat'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+label+'</span></div>';}
+  function counts(){
+    var sales=leads.filter(function(l){return !vendorish(l);}), open=sales.filter(function(l){return l.kind==='Prospect'&&!closed(l);});
+    return {sales:sales,open:open,enq:open.filter(function(l){return l.enquired==='Yes';}).length,browse:open.filter(function(l){return l.enquired!=='Yes';}).length,
+      hot:leads.filter(isHot).length,highNew:sales.filter(function(l){return l.priority==='High'&&l.status==='New';}).length,won:sales.filter(function(l){return l.status==='Won';}).length};
+  }
+  function renderLStats(){
+    var c=counts();
+    $('#lstats').innerHTML='<div class="stat stat--new">'+(c.hot?'<i class="pulse"></i>':'')+'<b>'+c.hot+'</b><span>Hot this week</span></div>'+
+      lstatBox(c.open.length,'Open prospects')+lstatBox(c.browse,'Browsing, no enquiry')+lstatBox(c.enq,'Have enquired')+lstatBox(c.highNew,'High priority, new',c.highNew?'stat--warn':'');
+  }
+  function lcard(l){
+    var c=pinCol(l);
+    return '<article class="card" data-lid="'+esc(l.id)+'" style="--c:'+c+'">'+
+      '<div class="card__top"><span class="tag"><i></i>'+esc(kindLabel(l))+'</span><span class="age">'+esc(dayAgo(l.last_seen))+'</span></div>'+
+      '<h4>'+esc(l.org)+'</h4>'+((l.city||l.sector)?'<div class="co">'+esc([l.city,l.sector].filter(Boolean).join(' · '))+'</div>':'')+
+      (l.enquiry?'<p>'+esc(l.enquiry)+'</p>':l.pages?'<p>Read: '+esc(l.pages)+'</p>':'')+
+      '<div class="meta">'+(l.priority==='High'?'<span class="pill pill--high">High</span>':'')+'<span class="pill">'+esc(l.status||'New')+'</span>'+
+        (l.hot?'<span><b>'+l.hot+'</b> range views this week</span>':l.visits?'<span><b>'+l.visits+'</b> visit'+(l.visits==1?'':'s')+'</span>':'')+
+        (l.enquiries&&l.enquiries.length?'<span><b>'+l.enquiries.length+'</b> in the hub</span>':'')+
+        (l.source?'<span>'+esc(l.source)+'</span>':'')+'</div>'+
+      '<div class="card__foot">'+(l.owner?'<span class="av">'+esc(initials(l.owner))+'</span><span class="card__owner">'+esc(l.owner)+'</span>':'<span class="av av--none">+</span><span class="card__owner" style="color:#7b766f">Not assigned</span>')+
+        '<span class="card__icons">'+(l.notes&&l.notes.length?'💬 '+l.notes.length:'')+'</span></div></article>';
+  }
+  function renderHot(){
+    var list=leads.filter(isHot).sort(function(a,b){return (b.hot||0)-(a.hot||0)||(b.visits||0)-(a.visits||0);}).slice(0,12);
+    $('#hotRow').innerHTML=list.length?list.map(lcard).join(''):'<div class="hot__none">Nobody’s browsing hard right now. Organisations that read the range pages 3+ times in a week without enquiring show up here.</div>';
+  }
+  function renderLList(){
+    var list=lfiltered(), noPin=list.filter(function(l){return !hasPin(l);}).length;
+    $('#lcount').textContent=list.length+' lead'+(list.length===1?'':'s')+(noPin?' · '+noPin+' without a location, so not on the map':'');
+    $('#llist').innerHTML=list.length?list.map(lcard).join(''):'<div class="empty"><b>No matches</b>Try another filter or clear the search.</div>';
+  }
+  $('#vLeads').addEventListener('click',function(e){var c=e.target.closest('[data-lid]');if(c&&!e.target.closest('#map'))openLead(c.dataset.lid);});
+
+  /* insights */
+  function bars(rows,colour){
+    var max=Math.max.apply(null,rows.map(function(r){return r[1];}).concat([1]));
+    return '<div class="bars">'+(rows.length?rows.map(function(r){return '<div class="bar" style="--c:'+(r[2]||colour||'#2c2926')+'"><span title="'+esc(r[0])+'">'+esc(r[0])+'</span><em><i style="width:'+(r[1]/max*100)+'%"></i></em><b>'+r[1]+'</b></div>';}).join(''):'<div class="empty">Nothing yet.</div>')+'</div>';
+  }
+  function tally(list,fn){var m={};list.forEach(function(l){var k=fn(l)||'Not known';m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});}
+  function renderInsights(){
+    var c=counts(), sales=c.sales;
+    $('#istats').innerHTML=lstatBox(sales.length,'Organisations')+lstatBox(c.enq,'Have enquired')+lstatBox(c.browse,'Browsing only')+lstatBox(c.won,'Won')+lstatBox(c.hot,'Hot this week');
+    var sc={'New':'#b7d05c','Contacted':'#69b0df','Quoted':'#2f6f9e','Won':'#3aa04a','Lost':'#ef3340','Not a lead':'#9b968e'};
+    $('#iSource').innerHTML=bars(tally(sales,function(l){return String(l.source||'').replace(/\s*\(.*\)$/,'');}),'#2c2926');
+    $('#iInterest').innerHTML=bars(tally(sales,function(l){return l.interest;}),'#69b0df');
+    $('#iStatus').innerHTML=bars(tally(sales,function(l){return l.status||'New';}).map(function(r){return [r[0],r[1],sc[r[0]]];}));
+    $('#iKind').innerHTML=bars(tally(leads,function(l){return kindLabel(l);}).map(function(r){var k=r[0];return [k,r[1],k==='Enquired'?PIN.enq:k==='Browsing'?'#e0bd00':k==='Existing customer'?PIN.cust:k==='Competitor'?PIN.comp:'#9b968e'];}));
+  }
+
+  /* map */
+  function loadGeo(){
+    if(geo||geoLoading)return; geoLoading=true;
+    fetch('/map_uk_ie.json').then(function(r){return r.json();}).then(function(g){geo=g;buildMap();drawMap();}).catch(function(){geoLoading=false;$('#mapNote').textContent='The map outline didn’t load. Leads are still in the list.';});
+  }
+  function merc(lat){return Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));}
+  function buildMap(){
+    var x0=-10.8*Math.PI/180, x1=2.1*Math.PI/180, y0=merc(49.8), y1=merc(59.2), s=1000/(x1-x0), H=(y1-y0)*s;
+    proj={H:H,p:function(lon,lat){return [(lon*Math.PI/180-x0)*s,(y1-merc(lat))*s];}};
+    var d='';
+    (geo.features||[]).forEach(function(f){
+      var g=f.geometry, polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+      polys.forEach(function(poly){poly.forEach(function(ring){ring.forEach(function(pt,i){var q=proj.p(pt[0],pt[1]);d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);});d+='Z';});});
+    });
+    var svg=$('#mapSvg'); svg.setAttribute('viewBox','0 0 1000 '+H.toFixed(0));
+    $('#mapLand').setAttribute('d',d);
+  }
+  function unitsPerPx(){var svg=$('#mapSvg'),w=svg.clientWidth||1,h=svg.clientHeight||1;return Math.max(1000/w,(proj?proj.H:1000)/h);}
+  function applyT(){
+    $('#mapG').setAttribute('transform','translate('+mt.x.toFixed(1)+' '+mt.y.toFixed(1)+') scale('+mt.k.toFixed(3)+')');
+    var r=(7*unitsPerPx()/mt.k).toFixed(2);
+    $$('#mapPins circle').forEach(function(c){c.setAttribute('r',c.classList.contains('sel')?(r*1.35).toFixed(2):r);});
+  }
+  function drawMap(){
+    if(curView!=='leads'||!proj)return;
+    var list=lfiltered().filter(hasPin);
+    /* draw selected last so it sits on top; browsing under enquired */
+    var order={'#fdd505':0,'#b7d05c':1,'#69b0df':2,'#ef3340':3};
+    list.sort(function(a,b){return (order[pinCol(a)]||0)-(order[pinCol(b)]||0)||(a.id===leadOpen)-(b.id===leadOpen);});
+    $('#mapPins').innerHTML=list.map(function(l){var q=proj.p(+l.lon,+l.lat);return '<circle class="pin'+(l.id===leadOpen?' sel':'')+'" data-pin="'+esc(l.id)+'" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="6" fill="'+pinCol(l)+'"/>';}).join('');
+    applyT();
+  }
+  function svgPoint(cx,cy){var svg=$('#mapSvg'),pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;var m=svg.getScreenCTM();return m?pt.matrixTransform(m.inverse()):{x:0,y:0};}
+  function zoomAt(cx,cy,f){
+    var p=svgPoint(cx,cy), k=Math.max(1,Math.min(14,mt.k*f)); f=k/mt.k;
+    mt.x=p.x-(p.x-mt.x)*f; mt.y=p.y-(p.y-mt.y)*f; mt.k=k; if(k===1){mt.x=0;mt.y=0;} applyT();
+  }
+  (function(){
+    var map=$('#map'), ptrs={}, start=null, moved=0, pinchD=0, dragged=false, tip=$('#mapTip');
+    map.addEventListener('wheel',function(e){e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.25:0.8);},{passive:false});
+    map.addEventListener('pointerdown',function(e){
+      if(e.target.closest('.map__ctl'))return;
+      ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      var ids=Object.keys(ptrs); if(ids.length===1){start={x:e.clientX,y:e.clientY,pin:e.target.getAttribute('data-pin')};moved=0;}
+      if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinchD=Math.hypot(a.x-b.x,a.y-b.y);start=null;}
+      map.classList.add('drag');
+    });
+    map.addEventListener('pointermove',function(e){
+      if(!ptrs[e.pointerId]){
+        if(e.pointerType==='mouse'){var id=e.target.getAttribute&&e.target.getAttribute('data-pin');if(id){showTip(id,e);}else tip.classList.add('hidden');}
+        return;
+      }
+      var prev=ptrs[e.pointerId]; ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      var ids=Object.keys(ptrs);
+      if(ids.length===2){ids.forEach(function(pid){try{if(!map.hasPointerCapture(+pid))map.setPointerCapture(+pid);}catch(_){}});var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinchD){zoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/pinchD);}pinchD=d;moved=99;return;}
+      var u=unitsPerPx(); moved+=Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y);
+      if(moved>=8&&!map.hasPointerCapture(e.pointerId)){try{map.setPointerCapture(e.pointerId);}catch(_){}}
+      if(mt.k>1){mt.x+=(e.clientX-prev.x)*u;mt.y+=(e.clientY-prev.y)*u;applyT();}
+      tip.classList.add('hidden');
+    });
+    function end(e){
+      if(!ptrs[e.pointerId])return; delete ptrs[e.pointerId];
+      if(!Object.keys(ptrs).length){map.classList.remove('drag');pinchD=0;
+        dragged=moved>=8; start=null;}
+    }
+    map.addEventListener('click',function(e){
+      var pin=e.target.closest&&e.target.closest('[data-pin]');
+      if(pin&&!dragged)openLead(pin.getAttribute('data-pin'));
+      dragged=false;
+    });
+    map.addEventListener('pointerup',end); map.addEventListener('pointercancel',end);
+    map.addEventListener('pointerleave',function(){if(!Object.keys(ptrs).length)tip.classList.add('hidden');});
+    function showTip(id,e){
+      var l=leads.find(function(x){return x.id===id;}); if(!l)return;
+      tip.innerHTML='<b>'+esc(l.org)+'</b>'+esc([l.city,kindLabel(l),l.status].filter(Boolean).join(' · '));
+      var r=map.getBoundingClientRect(); tip.classList.remove('hidden');
+      var x=Math.min(e.clientX-r.left+12,r.width-tip.offsetWidth-6), y=Math.max(6,e.clientY-r.top-tip.offsetHeight-10);
+      tip.style.left=x+'px'; tip.style.top=y+'px';
+    }
+    $('#zIn').onclick=function(){var r=map.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.5);};
+    $('#zOut').onclick=function(){var r=map.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.5);};
+    $('#zReset').onclick=function(){mt={k:1,x:0,y:0};applyT();};
+    window.addEventListener('resize',function(){if(curView==='leads')applyT();});
+  })();
+
+  /* lead drawer */
+  function openLead(id){
+    if(!leads.some(function(l){return l.id===id;}))return;
+    leadOpen=id; renderLeadDrawer(); drawMap();
+    $('#ldrawer').classList.add('on'); $('#shade').classList.add('on'); $('#ldrawer').setAttribute('aria-hidden','false');
+  }
+  function closeLead(){
+    if(!leadOpen)return; leadOpen=null; $('#ldrawer').classList.remove('on'); $('#ldrawer').setAttribute('aria-hidden','true');
+    if(!openId&&!$('#settings').classList.contains('on')&&!$('#importer').classList.contains('on'))$('#shade').classList.remove('on');
+    drawMap();
+  }
+  $('#shade').addEventListener('click',closeLead);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLead();});
+
+  function lpatch(id,changes,msg){
+    return lapi('POST',Object.assign({action:'update',id:id},changes)).then(function(r){
+      if(r&&r.lead){var i=leads.findIndex(function(l){return l.id===id;});if(i>=0)leads[i]=r.lead;else leads.push(r.lead);renderLeadsAll();if(leadOpen===id)renderLeadDrawer();if(msg)toast(msg);}
+      else toast('Couldn’t save. Try again.');
+    }).catch(function(){toast('Couldn’t save. Check your connection.');});
+  }
+  function renderLeadDrawer(){
+    var l=leads.find(function(x){return x.id===leadOpen;}); if(!l){closeLead();return;}
+    var c=pinCol(l), dr=$('#ldrawer');
+    var teamOpts=state.config.team.map(function(m){return '<option'+(m.name===l.owner?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+(l.owner&&!state.config.team.some(function(m){return m.name===l.owner;})?'<option selected>'+esc(l.owner)+'</option>':'');
+    var recent=(l.recent||[]).slice(-12).reverse();
+    dr.style.setProperty('--c',c);
+    dr.innerHTML=
+      '<div class="dr__head" style="--c:'+c+'"><button class="dr__close" id="ldClose" aria-label="Close">×</button>'+
+        '<span class="tag" style="--c:'+c+'"><i style="background:#2c2926"></i>'+esc(kindLabel(l))+'</span>'+
+        '<h2 class="anton">'+esc(l.org)+'</h2>'+((l.city||l.sector)?'<div class="co">'+esc([l.city,l.sector].filter(Boolean).join(' · '))+'</div>':'')+
+        '<div class="dr__meta">'+esc(['First seen '+(l.first_seen||'?'),'last seen '+dayAgo(l.last_seen),l.source].filter(Boolean).join(' · '))+'</div></div>'+
+      '<div class="dr__body">'+
+        '<div class="lseg">'+LSTAT.map(function(s){return '<button data-s="'+s+'" class="'+(l.status===s?'on':'')+'">'+s+'</button>';}).join('')+'</div>'+
+        '<div class="row2"><div><label for="ldOwner">Owner</label><select class="sel" id="ldOwner"><option value="">Not assigned</option>'+teamOpts+'</select></div>'+
+          '<div><label for="ldPrio">Priority</label><select class="sel" id="ldPrio">'+LPRIO.map(function(p){return '<option'+(p===l.priority?' selected':'')+'>'+p+'</option>';}).join('')+'</select></div></div>'+
+        '<div class="row2"><div><label for="ldKind">Type</label><select class="sel" id="ldKind">'+LKIND.map(function(k){return '<option'+(k===l.kind?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select></div><div></div></div>'+
+        (l.enquiry?'<div class="sec"><h5>What they asked</h5><div class="msg">'+esc(l.enquiry)+'</div></div>':'')+
+        (l.enquiries&&l.enquiries.length?'<div class="sec"><h5>In the enquiry board</h5><div class="links">'+l.enquiries.map(function(e){return '<button data-eid="'+esc(e.id)+'">'+esc(e.name||e.company||'Website enquiry')+' · '+esc(e.type||'')+'<small>'+when(e.ts)+' · '+esc({new:'New',progress:'In progress',done:'Done'}[e.status]||e.status||'')+(e.message?' · '+esc(e.message.slice(0,90)):'')+'</small></button>';}).join('')+'</div></div>':'')+
+        '<div class="sec"><h5>On the website</h5><dl class="kv">'+
+          (l.visits?'<dt>Visits</dt><dd>'+l.visits+(l.hot?' ('+l.hot+' range-page views this week)':'')+'</dd>':'')+
+          (l.pages?'<dt>Pages read</dt><dd>'+esc(l.pages)+'</dd>':'')+
+          (l.source?'<dt>Came from</dt><dd>'+esc(l.source)+'</dd>':'')+
+          (l.network?'<dt>Network</dt><dd>'+esc(l.network)+'</dd>':'')+
+          (l.interest?'<dt>Interested in</dt><dd>'+esc(l.interest)+'</dd>':'')+
+          (!l.visits&&!l.pages&&!l.network?'<dt>Visits</dt><dd>No identified visits yet</dd>':'')+
+        '</dl>'+(recent.length?'<ul class="hist" style="margin-top:14px">'+recent.map(function(h){return '<li>'+esc(h.page)+'<small>'+when(h.ts)+'</small></li>';}).join('')+'</ul>':'')+'</div>'+
+        (function(){var la=intel.alerts.filter(function(a){return a.lead_id===l.id;});return la.length?'<div class="sec"><h5>Alerts</h5><ul class="hist">'+la.map(function(a){return '<li><b style="color:'+(ACOL[a.type]||'#2c2926')+'">'+esc(a.type)+'</b> · '+esc(a.title)+(a.status==='done'?' (dealt with)':'')+'<small>'+when(a.ts)+'</small></li>';}).join('')+'</ul></div>':'';})()+
+        '<div class="sec"><h5>Notes</h5><div class="notes">'+((l.notes||[]).map(function(n){return '<div class="note"><small>'+esc(n.by)+' · '+when(n.ts)+'</small>'+esc(n.text)+'</div>';}).join('')||'<div style="color:#7b766f;font-size:14px">No notes yet. Add calls, samples, quotes and next steps.</div>')+'</div>'+
+          '<form class="addnote" id="lnoteForm"><textarea id="lnoteTxt" placeholder="e.g. Called, sending samples Friday" required></textarea><button class="btn btn--ink" type="submit">Add</button></form></div>'+
+        ((l.history||[]).length?'<div class="sec"><h5>History</h5><ul class="hist">'+l.history.slice().reverse().map(function(h){return '<li>'+esc(h.text)+'<small>'+when(h.ts)+'</small></li>';}).join('')+'</ul></div>':'')+
+      '</div>';
+    $('#ldClose').onclick=closeLead;
+    $$('.lseg button',dr).forEach(function(b){b.onclick=function(){if(b.dataset.s!==l.status)lpatch(l.id,{status:b.dataset.s},'Status set to '+b.dataset.s+'.');};});
+    $('#ldOwner').onchange=function(){lpatch(l.id,{owner:this.value},this.value?'Given to '+this.value+'.':'Unassigned.');};
+    $('#ldPrio').onchange=function(){lpatch(l.id,{priority:this.value},'Priority set to '+this.value+'.');};
+    $('#ldKind').onchange=function(){lpatch(l.id,{kind:this.value},'Marked as '+this.value+'.');};
+    $('#lnoteForm').onsubmit=function(e){e.preventDefault();var t=$('#lnoteTxt').value.trim();if(t)lpatch(l.id,{note:t},'Note added.');};
+    $$('[data-eid]',dr).forEach(function(b){b.onclick=function(){var eid=b.dataset.eid;if(!state.items.some(function(i){return i.id===eid;})){toast('That enquiry isn’t on the board any more.');return;}closeLead();setView('enq');open(eid);};});
+  }
+
+  /* one-off import of leads from the old tracker */
+  $('#leadFile').addEventListener('change',function(){
+    var f=this.files[0]; this.value=''; if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      var data; try{data=JSON.parse(String(r.result||''));}catch(e){toast('That isn’t a leads file.');return;}
+      var rows=Array.isArray(data)?data:(data&&Array.isArray(data.leads)?data.leads:[]);
+      var bundle=!Array.isArray(data)&&data&&(data.social||data.linkedin||data.competitors||data.alerts||data.stockists);
+      if(!rows.length&&!bundle){toast('That file has no leads in it.');return;}
+      var msg=[];
+      (rows.length?lapi('POST',{action:'seed',leads:rows}).then(function(res){if(!res||!res.ok)throw new Error('seed');msg.push(res.added+' leads imported'+(res.skipped?' ('+res.skipped+' already here)':''));}):Promise.resolve())
+      .then(function(){if(!bundle)return;return iapi('POST',{action:'import',social:data.social,linkedin:data.linkedin,competitors:data.competitors,alerts:data.alerts,stockists:data.stockists}).then(function(res){if(!res||!res.ok)throw new Error('intel');msg.push(res.alerts+' alerts'+(res.saved.length?', '+res.saved.join(', ')+' figures':'')+(res.stockists?', '+res.stockists+' stockists':''));});})
+      .then(function(){toast((msg.join('; ')||'Nothing new')+'.');return Promise.all([loadLeads(),bundle?loadIntel():null]);})
+      .catch(function(){toast('The import didn’t work. Try again.');});
+    };
+    r.readAsText(f);
+  });
+
+
+  /* ===== INTEL: alerts, social, competitors, weekly report ===== */
+  var IAPI='/api/intel', intel={alerts:[],social:null,linkedin:null,competitors:null,stockists:[]}, intelLoaded=false, aview={type:'open',owner:''};
+  var ACOL={'Switch alert':'#ef3340','Competitor':'#b3121f','Possible competitor':'#f28c28','Hot lead':'#b7d05c','LinkedIn competitor':'#2f6f9e','Account growth':'#69b0df','Sign-in needed':'#9b968e','Other':'#9b968e'};
+  var PLAT={Facebook:'#1877f2',Instagram:'#c13584',LinkedIn:'#0a66c2'};
+  function iapi(method,body){
+    return fetch(IAPI,{method:method,headers:{'content-type':'application/json','x-hub-key':auth.pw},body:body?JSON.stringify(Object.assign({by:auth.name},body)):undefined})
+      .then(function(r){if(r.status===401)throw new Error('auth');return r.json();});
+  }
+  function loadIntel(){
+    return iapi('GET').then(function(d){intel=d||intel;intel.alerts=intel.alerts||[];intel.stockists=intel.stockists||[];intelLoaded=true;renderIntelAll();});
+  }
+  setInterval(function(){if(auth&&intelLoaded)loadIntel().catch(function(){});},60000);
+  function nf(n){return n==null||n===''||isNaN(+n)?'–':(+n).toLocaleString('en-GB');}
+  function pct(n){return n==null||isNaN(+n)?'–':(+n).toLocaleString('en-GB',{maximumFractionDigits:1})+'%';}
+  function sum(a,f){return a.reduce(function(s,x){var v=+f(x);return s+(isNaN(v)?0:v);},0);}
+  function dayStr(ms){return new Date(ms).toISOString().slice(0,10);}
+  function fmtDay(d){var t=Date.parse(d+'T12:00:00Z');return isNaN(t)?d:new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
+  function openAlerts(){return intel.alerts.filter(function(a){return a.status!=='done';});}
+  function renderIntelAll(){
+    var n=openAlerts().length, hi=openAlerts().some(function(a){return /Switch|Competitor/.test(a.type);}), b=$('#alertBadge');
+    b.textContent=n; b.classList.toggle('hidden',!n); b.classList.toggle('n--red',hi);
+    if(curView==='alerts')renderAlerts();
+    if(curView==='social')renderSocial();
+    if(curView==='comp')renderComp();
+    if(curView==='report')renderReport();
+    setLeadSub();
+  }
+  function intelSub(v){
+    if(v==='alerts'){var n=openAlerts().length;return n?(n===1?'1 alert needs someone.':n+' alerts need someone.'):'No open alerts. Switch alerts, competitor visits and hot leads land here.';}
+    if(v==='social')return 'Facebook, Instagram and LinkedIn, and whether any of it turns into leads.';
+    if(v==='comp')return 'Who we compete with, who they supply, and when they look at us.';
+    if(v==='report')return 'The Monday round-up for the commercial team.';
+    return '';
+  }
+  function noData(id,what){$(id).innerHTML='<div class="nodata"><b>No '+what+' yet</b>It arrives with the hourly check once it’s connected to the Hub, or from the tracker file under Leads → Import leads file.</div>';}
+
+  /* ---- alerts ---- */
+  var ATABS=[['open','Open'],['Switch alert','Switch'],['Competitor','Competitors'],['Hot lead','Hot leads'],['Account growth','Account growth'],['Sign-in needed','Sign-in'],['done','Dealt with']];
+  function amatch(a){
+    if(aview.type==='open'&&a.status==='done')return false;
+    if(aview.type==='done'&&a.status!=='done')return false;
+    if(aview.type!=='open'&&aview.type!=='done'){
+      if(a.status==='done')return false;
+      if(aview.type==='Competitor'?!/Competitor/.test(a.type):a.type!==aview.type)return false;
+    }
+    if(aview.owner==='mine'&&a.owner!==auth.name)return false;
+    if(aview.owner==='none'&&a.owner)return false;
+    return true;
+  }
+  function renderAlerts(){
+    var all=intel.alerts, open=openAlerts(), week=Date.now()-7*864e5;
+    $('#astats').innerHTML='<div class="stat stat--new">'+(open.length?'<i class="pulse"></i>':'')+'<b>'+open.length+'</b><span>Open alerts</span></div>'+
+      lstatBox(open.filter(function(a){return a.type==='Switch alert';}).length,'Switch alerts',open.some(function(a){return a.type==='Switch alert';})?'stat--warn':'')+
+      lstatBox(all.filter(function(a){return /Competitor/.test(a.type)&&a.ts>=week;}).length,'Competitor sightings, 7 days')+
+      lstatBox(open.filter(function(a){return a.type==='Hot lead';}).length,'Hot leads open')+
+      lstatBox(all.filter(function(a){return a.status==='done'&&(a.doneTs||0)>=week;}).length,'Dealt with this week');
+    $('#aChips').innerHTML=ATABS.map(function(t){
+      var n=t[0]==='open'?open.length:t[0]==='done'?all.length-open.length:open.filter(function(a){return t[0]==='Competitor'?/Competitor/.test(a.type):a.type===t[0];}).length;
+      return '<button class="chip'+(aview.type===t[0]?' on':'')+'" data-at="'+esc(t[0])+'" style="--c:'+(ACOL[t[0]]||'#2c2926')+'">'+(ACOL[t[0]]?'<i></i>':'')+esc(t[1])+' · '+n+'</button>';
+    }).join('');
+    $('#aSub').textContent=intel.lastCapture&&intel.lastCapture.ts?'Last update from the hourly check: '+when(intel.lastCapture.ts)+'.':'';
+    var list=all.filter(amatch);
+    $('#alist').innerHTML=list.length?list.map(acard).join(''):'<div class="empty" style="grid-column:1/-1"><b>Nothing here</b>'+(all.length?'Try another filter.':'Alerts from the hourly check will show up here.')+'</div>';
+  }
+  function acard(a){
+    var c=ACOL[a.type]||'#9b968e', lead=a.lead_id&&leads.find(function(l){return l.id===a.lead_id;});
+    var teamOpts=state.config.team.map(function(m){return '<option'+(m.name===a.owner?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+(a.owner&&!state.config.team.some(function(m){return m.name===a.owner;})?'<option selected>'+esc(a.owner)+'</option>':'');
+    var notes=(a.notes||[]).slice(-3);
+    return '<article class="acard'+(a.status==='done'?' done':'')+'" data-aid="'+esc(a.id)+'" style="--c:'+c+'">'+
+      '<div class="acard__top"><span class="tag"><i></i>'+esc(a.type)+'</span><span class="age">'+esc(ago(a.ts))+'</span></div>'+
+      '<h4>'+esc(a.title)+'</h4>'+(a.detail?'<p>'+esc(a.detail)+'</p>':'')+
+      (notes.length?'<div class="acard__notes">'+notes.map(function(n){return '<div><b>'+esc(n.by)+'</b> · '+esc(n.text)+'</div>';}).join('')+'</div>':'')+
+      '<div class="acard__foot">'+
+        '<select class="sel" data-a="owner" aria-label="Owner"><option value="">Not assigned</option>'+teamOpts+'</select>'+
+        (lead?'<button class="btn btn--sm" data-a="lead">Open lead</button>':'')+
+        (a.status==='done'?'<button class="btn btn--sm btn--ghost" data-a="reopen">Reopen</button>':'<button class="btn btn--sm btn--green" data-a="done">Dealt with</button>')+
+      '</div>'+
+      '<form class="anote" data-a="note"><input placeholder="Add a note, e.g. called, rep visiting Tuesday" aria-label="Note"><button class="btn btn--sm btn--ink" type="submit">Add</button></form>'+
+    '</article>';
+  }
+  function apatch(id,changes,msg){
+    return iapi('POST',Object.assign({action:'alert-update',id:id},changes)).then(function(r){
+      if(r&&r.alert){var i=intel.alerts.findIndex(function(a){return a.id===id;});if(i>=0)intel.alerts[i]=r.alert;renderIntelAll();if(msg)toast(msg);}
+      else toast('Couldn’t save. Try again.');
+    }).catch(function(){toast('Couldn’t save. Check your connection.');});
+  }
+  $('#aChips').addEventListener('click',function(e){var b=e.target.closest('[data-at]');if(!b)return;aview.type=b.dataset.at;renderAlerts();});
+  $('#aOwner').addEventListener('change',function(){aview.owner=this.value;renderAlerts();});
+  $('#alist').addEventListener('click',function(e){
+    var card=e.target.closest('[data-aid]'), b=e.target.closest('button[data-a]'); if(!card||!b)return;
+    var id=card.dataset.aid, a=intel.alerts.find(function(x){return x.id===id;}); if(!a)return;
+    if(b.dataset.a==='done')apatch(id,{status:'done'},'Marked as dealt with.');
+    if(b.dataset.a==='reopen')apatch(id,{status:'open'},'Reopened.');
+    if(b.dataset.a==='lead'){setView('leads');openLead(a.lead_id);}
+  });
+  $('#alist').addEventListener('change',function(e){var s=e.target.closest('select[data-a="owner"]');if(!s)return;var id=e.target.closest('[data-aid]').dataset.aid;apatch(id,{owner:s.value},s.value?'Given to '+s.value+'.':'Unassigned.');});
+  $('#alist').addEventListener('submit',function(e){var f=e.target.closest('form[data-a="note"]');if(!f)return;e.preventDefault();var t=f.querySelector('input').value.trim();if(t)apatch(f.closest('[data-aid]').dataset.aid,{note:t},'Note added.');});
+
+  /* ---- a small line chart ---- */
+  function lineChart(el,days,series){
+    var W=Math.max(320,el.clientWidth||640),H=230,P={l:44,r:12,t:10,b:26},iw=W-P.l-P.r,ih=H-P.t-P.b;
+    var max=Math.max(1,Math.max.apply(null,series.map(function(s){return Math.max.apply(null,s.values.map(function(v){return +v||0;}));})));
+    var step=Math.pow(10,Math.floor(Math.log10(max))),nice=Math.ceil(max/step)*step; if(nice/step<=2)step/=2; max=nice;
+    var x=function(i){return P.l+(days.length<2?iw/2:i*iw/(days.length-1));}, y=function(v){return P.t+ih-(+v||0)/max*ih;};
+    var g='';
+    for(var v=0;v<=max+1e-9;v+=step){g+='<line class="grid" x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="ax" x="'+(P.l-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(v>=1000?(v/1000)+'k':v)+'</text>';}
+    var every=Math.ceil(days.length/7);
+    days.forEach(function(d,i){if(i%every===0||i===days.length-1)g+='<text class="ax" x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle">'+esc(fmtDay(d))+'</text>';});
+    series.forEach(function(s){g+='<polyline fill="none" stroke="'+s.colour+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="'+s.values.map(function(v,i){return x(i)+','+y(v);}).join(' ')+'"/>';});
+    g+='<line id="cHair" stroke="#2c2926" stroke-dasharray="3 3" stroke-opacity="0" y1="'+P.t+'" y2="'+(P.t+ih)+'" x1="-10" x2="-10"/>';
+    el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Views per day">'+g+'<rect fill="transparent" x="'+P.l+'" y="0" width="'+iw+'" height="'+H+'"/></svg><div class="chart__tip hidden"></div>';
+    var svg=el.querySelector('svg'),tip=el.querySelector('.chart__tip'),hair=el.querySelector('#cHair');
+    svg.addEventListener('pointermove',function(e){
+      var r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,i=Math.round((px-P.l)/(iw/Math.max(1,days.length-1)));
+      i=Math.max(0,Math.min(days.length-1,i)); hair.setAttribute('x1',x(i)); hair.setAttribute('x2',x(i)); hair.setAttribute('stroke-opacity','1');
+      tip.innerHTML='<b>'+esc(fmtDay(days[i]))+'</b><br>'+series.map(function(s){return esc(s.name)+': '+nf(s.values[i]);}).join('<br>');
+      tip.style.left=Math.min(Math.max(x(i)*r.width/W,70),r.width-70)+'px'; tip.style.top=(y(Math.max.apply(null,series.map(function(s){return +s.values[i]||0;})))*r.height/H)+'px'; tip.classList.remove('hidden');
+    });
+    svg.addEventListener('pointerleave',function(){tip.classList.add('hidden');hair.setAttribute('stroke-opacity','0');});
+  }
+
+  /* ---- social ---- */
+  function socialDays(n){
+    var s=intel.social||{}, d=(s.daily||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});
+    var days=[...new Set(d.map(function(r){return r.date;}))].slice(-(n||28));
+    var get=function(p,f){return days.map(function(dd){var r=d.find(function(x){return x.date===dd&&x.platform===p;});return r?r[f]:null;});};
+    return {days:days,get:get,rows:d.filter(function(r){return days.indexOf(r.date)>=0;})};
+  }
+  function socialLeads(since){return leads.filter(function(l){return /facebook|instagram|linkedin|social/i.test(l.source||'')&&!vendorish(l)&&(!since||(l.first_seen||'')>=since);});}
+  function renderSocial(){
+    var s=intel.social, li=intel.linkedin||{};
+    if(!s){noData('#sEmpty','social figures');['#sBanner','#sstats'].forEach(function(id){$(id).innerHTML='';});return;}
+    $('#sEmpty').innerHTML='';
+    var st=s.status||{};
+    $('#sBanner').innerHTML=(st.alerts&&st.alerts.length)?'<div class="banner"><span>⚠️</span><div><b>Meta Business Suite is flagging:</b><ul>'+st.alerts.map(function(a){return '<li>'+esc(a)+'</li>';}).join('')+'</ul></div></div>':'';
+    var acc=function(p){var a=(s.accounts||[]).find(function(x){return x.platform===p;});return a?a.followers:null;};
+    var sd=socialDays(28), since=sd.days[0]||'', web=(s.web||[]).filter(function(w){return (w.date||'')>=since;});
+    var views=sum(sd.rows,function(r){return r.views;});
+    $('#sstats').innerHTML=lstatBox(nf(acc('Facebook')),'Facebook followers')+lstatBox(nf(acc('Instagram')),'Instagram followers')+lstatBox(nf((li.summary||{}).followers||acc('LinkedIn')),'LinkedIn followers')+
+      lstatBox(nf(views),'FB + IG views, 28 days')+lstatBox(nf(socialLeads(since).length),'Leads from social, 28 days',socialLeads(since).length?'':'stat--warn');
+    $('#sKey').innerHTML='<span style="--c:'+PLAT.Facebook+'"><i></i>Facebook</span><span style="--c:'+PLAT.Instagram+'"><i></i>Instagram</span>';
+    if(sd.days.length){lineChart($('#sChart'),sd.days,[{name:'Facebook',colour:PLAT.Facebook,values:sd.get('Facebook','views')},{name:'Instagram',colour:PLAT.Instagram,values:sd.get('Instagram','views')}]);
+      $('#sChartNote').textContent=fmtDay(sd.days[0])+' to '+fmtDay(sd.days[sd.days.length-1])+'. Figures from Meta Business Suite'+(s.as_of?', read '+when(Date.parse(s.as_of)):'')+'.';}
+    else $('#sChart').innerHTML='<div class="empty">No daily figures yet.</div>';
+    var steps=[['Views on Facebook and Instagram',views,'#2c2926'],['Page and profile visits',sum(sd.rows,function(r){return r.platform==='Facebook'?r.visits:r.profile_visits;}),'#2f6f9e'],
+      ['Link clicks',sum(sd.rows,function(r){return r.link_clicks;}),'#69b0df'],['Page views on our site from social',web.length,'#b7d05c'],['Businesses identified as leads',socialLeads(since).length,'#ef3340']];
+    var top=Math.max(1,steps[0][1]);
+    $('#sFunnel').innerHTML=steps.map(function(r){var w=r[1]?Math.max(1.5,Math.sqrt(r[1]/top)*100):0;return '<div class="funnel__row" style="--c:'+r[2]+'"><span>'+esc(r[0])+'</span><em><i style="width:'+w+'%"></i></em><b>'+nf(r[1])+'</b></div>';}).join('');
+    var pf=(s.period||{}).facebook||{}, pi=(s.period||{}).instagram||{};
+    var lc=function(p){return sum(sd.rows.filter(function(r){return r.platform===p;}),function(r){return r.link_clicks;});};
+    var rows=[['Views',pf.views,pi.views],[pf.people_label||'Viewers',pf.people,pi.people,'Reach'],['Interactions',pf.interactions,pi.interactions],['New follows',pf.follows,pi.follows],['Unfollows',pf.unfollows,pi.unfollows],['Views from non-followers',pct(pf.nonfollower_view_share),pct(pi.nonfollower_view_share)],['Link clicks',lc('Facebook'),lc('Instagram')],['Messages started',pf.conversations,pi.conversations]];
+    $('#sPlat').innerHTML='<tr><th>28 days to '+esc(fmtDay(pf.end||''))+'</th><th class="n">Facebook</th><th class="n">Instagram</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r[3]?'People reached':r[0])+'</td><td class="n">'+(typeof r[1]==='string'?r[1]:nf(r[1]))+'</td><td class="n">'+(typeof r[2]==='string'?r[2]:nf(r[2]))+'</td></tr>';}).join('');
+    var ls=li.summary||{};
+    $('#sLi').innerHTML=ls.followers?[['Followers',ls.followers],['New followers',ls.new_followers],['Impressions',ls.impressions],['Reactions',ls.reactions],['Page views',ls.page_views],['Unique visitors',ls.unique_visitors]].map(function(k){return '<div><b>'+nf(k[1])+'</b><span>'+k[0]+'</span></div>';}).join('')+'<div style="grid-column:1/-1;background:none;padding:0"><span style="letter-spacing:0;text-transform:none;font-weight:500">'+esc(ls.period||'')+'</span></div>':'<div class="empty">No LinkedIn figures yet.</div>';
+    $('#sLiFn').innerHTML=bars((li.functions||[]).slice().sort(function(a,b){return a.rank-b.rank;}).map(function(f){return [f.function,f.views];}),PLAT.LinkedIn);
+    var posts=(s.posts||[]).filter(function(p){return (p.date||'')>=since;}).sort(function(a,b){return (b.views||0)-(a.views||0);}).slice(0,8);
+    $('#sPosts').innerHTML=posts.length?'<tr><th>Posted</th><th>Post</th><th class="n">Views</th><th class="n">Interactions</th><th class="n">Link clicks</th></tr>'+posts.map(function(p){return '<tr><td style="white-space:nowrap">'+esc(fmtDay(p.date))+'<br><small style="color:#7b766f">'+esc(p.type||'')+'</small></td><td><div class="cap">'+esc(p.title||'')+'</div></td><td class="n">'+nf(p.views)+'</td><td class="n">'+nf(p.interactions)+'</td><td class="n">'+nf(p.link_clicks)+'</td></tr>';}).join(''):'<tr><td class="empty">No posts yet.</td></tr>';
+    var aud=s.audience||[], tw=function(p){return aud.filter(function(a){return a.platform===p&&a.rank<99;}).sort(function(a,b){return a.rank-b.rank;}).slice(0,6).map(function(a){return [a.town+' ('+pct(a.share)+')',a.share];});};
+    $('#sTowns').innerHTML='<h5 style="margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Facebook</h5>'+bars(tw('Facebook'),PLAT.Facebook)+'<h5 style="margin:16px 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Instagram</h5>'+bars(tw('Instagram'),PLAT.Instagram);
+    var bm=(s.benchmark||[]).slice().sort(function(a,b){return a.order-b.order;});
+    $('#sBench').innerHTML=bm.length?'<tr><th>Facebook</th><th class="n">Us</th><th class="n">Typical</th><th>Meta says</th></tr>'+bm.map(function(b){return '<tr><td>'+esc(b.metric)+'</td><td class="n">'+nf(b.ours)+'</td><td class="n">'+nf(b.typical)+'</td><td>'+esc(b.verdict||'')+'</td></tr>';}).join(''):'<tr><td class="empty">No benchmarks yet.</td></tr>';
+    $('#sBenchNote').textContent=bm[0]?(bm[0].category||'')+' · '+(bm[0].period||''):'';
+  }
+
+  /* ---- competitors ---- */
+  function renderComp(){
+    var c=intel.competitors, li=intel.linkedin||{}, s=intel.social||{};
+    if(!c||!(c.list||[]).length){noData('#cEmpty','competitor data');}else $('#cEmpty').innerHTML='';
+    var list=((c&&c.list)||[]).slice().sort(function(a,b){return (a.order||99)-(b.order||99);});
+    var visits=((c&&c.visits)||[]).slice(), since=Date.now()-28*864e5, open=openAlerts();
+    var seenV={}; visits.forEach(function(v){seenV[v.competitor_id+'|'+Date.parse(v.at)]=1;});
+    leads.filter(function(l){return /^comp-/.test(l.id);}).forEach(function(l){var cid=l.id.slice(5);(l.recent||[]).forEach(function(h){if(!seenV[cid+'|'+h.ts])visits.push({competitor_id:cid,at:new Date(h.ts).toISOString(),page:h.page});});});
+    var liv=(li.visitors||[]).filter(function(v){return v.competitor_id;});
+    $('#cstats').innerHTML=lstatBox(list.length,'Competitors watched')+lstatBox(visits.filter(function(v){return Date.parse(v.at)>=since;}).length,'Website page views, 28 days')+
+      lstatBox(sum(liv,function(v){return v.views;}),'LinkedIn page views')+lstatBox(open.filter(function(a){return a.type==='Switch alert';}).length,'Open switch alerts',open.some(function(a){return a.type==='Switch alert';})?'stat--warn':'')+lstatBox(intel.stockists.length,'Known stockists');
+    $('#cgrid').innerHTML=list.map(function(k){
+      var v=visits.filter(function(x){return x.competitor_id===k.id;}).sort(function(a,b){return a.at<b.at?1:-1;});
+      var v28=v.filter(function(x){return Date.parse(x.at)>=since;}).length, lv=liv.filter(function(x){return x.competitor_id===k.id;}), lvn=sum(lv,function(x){return x.views;});
+      var fb=(s.watch||[]).find(function(w){return w.competitor_id===k.id;}), lc=(li.competitors||[]).find(function(w){return w.competitor_id===k.id;});
+      var st=intel.stockists.filter(function(x){return x.competitor_id===k.id;}), al=open.filter(function(a){return a.competitor_id===k.id||(a.competitor_ids||[]).indexOf(k.id)>=0;});
+      return '<article class="ccard"><div><h4>'+esc(k.name)+'</h4><div class="how">'+esc(k.how||k.detect||'')+'</div></div>'+
+        '<div class="kpis"><div class="'+(v28?'hit':'')+'"><b>'+v28+'</b><span>Site views, 28d</span></div><div class="'+(lvn?'hit':'')+'"><b>'+lvn+'</b><span>LinkedIn views</span></div><div class="'+(al.length?'hit':'')+'"><b>'+al.length+'</b><span>Open alerts</span></div></div>'+
+        (v[0]?'<div class="last">Last on our site '+esc(when(Date.parse(v[0].at)))+': '+esc(v[0].page||'')+'</div>':'')+
+        ((fb||lc)?'<div class="kpis">'+(fb?'<div><b>'+nf(fb.followers)+'</b><span>Facebook followers</span></div><div><b>'+nf(fb.published)+'</b><span>FB posts, 28d</span></div>':'')+(lc?'<div><b>'+nf(lc.followers)+'</b><span>LinkedIn followers</span></div><div><b>'+nf(lc.new_followers)+'</b><span>New, 30d</span></div>':'')+'</div>':'')+
+        '<details'+(st.length&&st.length<=3?' open':'')+'><summary>Where they’re stocked · '+st.length+'</summary>'+(st.length?'<ul>'+st.map(function(x){return '<li>'+esc(x.stockist)+(x.region||x.status?' <small>'+esc([x.region,x.status].filter(Boolean).join(' · '))+'</small>':'')+'</li>';}).join('')+'</ul>':'<p style="font-size:13px;color:#7b766f;margin:8px 0 0">None listed yet.</p>')+'</details></article>';
+    }).join('');
+    var rows=[];
+    (s.watch||[]).forEach(function(w){rows.push({page:w.page,us:w.kind==='Us',fb:w.followers,fbr:w.followers_rounded,fbf:w.follows,fbp:w.published,id:w.competitor_id||w.page});});
+    (li.competitors||[]).forEach(function(l){var key=l.is_us?null:l.competitor_id;var r=rows.find(function(x){return l.is_us?x.us:(key&&x.id===key);});if(!r){r={page:l.page,us:!!l.is_us,id:key||l.page};rows.push(r);}r.li=l.followers;r.lin=l.new_followers;r.lir=l.new_followers_rounded;r.lip=l.posts;});
+    rows.sort(function(a,b){return (b.us?1:0)-(a.us?1:0)||(b.fb||0)-(a.fb||0);});
+    $('#cSocial').innerHTML=rows.length?'<tr><th>Page</th><th class="n">FB followers</th><th class="n">FB follows, 28d</th><th class="n">FB posts, 28d</th><th class="n">LinkedIn followers</th><th class="n">LinkedIn new, 30d</th><th class="n">LinkedIn posts</th></tr>'+rows.map(function(r){return '<tr'+(r.us?' style="font-weight:700"':'')+'><td>'+esc(r.page)+'</td><td class="n">'+(r.fb==null?'–':(r.fbr?'~':'')+nf(r.fb))+'</td><td class="n">'+nf(r.fbf)+'</td><td class="n">'+nf(r.fbp)+'</td><td class="n">'+nf(r.li)+'</td><td class="n">'+(r.lin==null?'–':(r.lir?'~':'')+nf(r.lin))+'</td><td class="n">'+nf(r.lip)+'</td></tr>';}).join(''):'<tr><td class="empty">No figures yet.</td></tr>';
+    $('#cSocialNote').textContent='Facebook figures from Meta’s Businesses to watch; LinkedIn from its Compare growth table. ~ means rounded by the platform.';
+  }
+
+  /* stockists editor */
+  function renderStockEdit(){
+    var comps=((intel.competitors&&intel.competitors.list)||[]).slice().sort(function(a,b){return (a.order||99)-(b.order||99);});
+    var opts=function(sel){return comps.map(function(k){return '<option value="'+esc(k.id)+'"'+(k.id===sel?' selected':'')+'>'+esc(k.name)+'</option>';}).join('');};
+    var rows=stEdit.map(function(r,i){return '<div class="strow" data-i="'+i+'"><select data-k="competitor_id" aria-label="Competitor">'+opts(r.competitor_id)+'</select><input data-k="stockist" value="'+esc(r.stockist)+'" placeholder="Who stocks them, e.g. SPAR NI, Centra"><input data-k="region" value="'+esc(r.region)+'" placeholder="Region"><button class="x" type="button" data-del="'+i+'" aria-label="Remove">×</button></div>';}).join('');
+    $('#stBody').innerHTML='<p style="margin:0 0 14px;color:#7b766f;font-size:14px">Name the shops, chains or groups each competitor supplies. Separate several with commas. When a business whose name matches one of these visits our website, the Hub raises a Switch alert (or an Account growth flag if they already buy from us).</p>'+
+      '<div class="stedit">'+(rows||'<div class="empty">No stockists yet.</div>')+'</div><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn--sm" id="stAdd" type="button">Add a row</button><span style="flex:1"></span><button class="btn btn--sm btn--ghost" id="stCancel" type="button">Cancel</button><button class="btn btn--sm btn--green" id="stSave" type="button">Save</button></div>';
+  }
+  var stEdit=[];
+  $('#editStockists').addEventListener('click',function(){
+    if(!(intel.competitors&&(intel.competitors.list||[]).length)){toast('Bring the competitor list in first (Leads → Import leads file).');return;}
+    stEdit=intel.stockists.map(function(x){return Object.assign({},x);}); renderStockEdit(); $('#stModal').classList.add('on'); $('#shade').classList.add('on');
+  });
+  function closeSt(){$('#stModal').classList.remove('on');if(!openId&&!leadOpen)$('#shade').classList.remove('on');}
+  $('#closeSt').addEventListener('click',closeSt);
+  $('#stBody').addEventListener('input',function(e){var row=e.target.closest('.strow');if(!row)return;stEdit[+row.dataset.i][e.target.dataset.k]=e.target.value;});
+  $('#stBody').addEventListener('change',function(e){var row=e.target.closest('.strow');if(!row)return;var k=e.target.dataset.k;stEdit[+row.dataset.i][k]=e.target.value;if(k==='competitor_id'){var c=(intel.competitors.list||[]).find(function(x){return x.id===e.target.value;});stEdit[+row.dataset.i].competitor=c?c.name:'';}});
+  $('#stBody').addEventListener('click',function(e){
+    var d=e.target.closest('[data-del]'); if(d){stEdit.splice(+d.dataset.del,1);renderStockEdit();return;}
+    if(e.target.id==='stAdd'){var c=(intel.competitors.list||[])[0]||{};stEdit.push({competitor_id:c.id,competitor:c.name,stockist:'',region:'',status:'Added by the team'});renderStockEdit();var ins=$$('#stBody input[data-k="stockist"]');if(ins.length)ins[ins.length-1].focus();return;}
+    if(e.target.id==='stCancel'){closeSt();return;}
+    if(e.target.id==='stSave'){
+      iapi('POST',{action:'stockists',stockists:stEdit.filter(function(r){return r.stockist&&r.stockist.trim();})}).then(function(r){if(!r||!r.ok)throw new Error();intel.stockists=r.stockists;closeSt();renderComp();toast('Saved. '+r.stockists.length+' stockist rows.');}).catch(function(){toast('Couldn’t save. Try again.');});
+    }
+  });
+
+  /* ---- weekly report ---- */
+  function weekOptions(){
+    var out=[['last7','Last 7 days']], d=new Date(); d.setUTCHours(0,0,0,0);
+    var mon=new Date(d.getTime()-((d.getUTCDay()+6)%7)*864e5);
+    for(var i=1;i<=4;i++){var s=new Date(mon.getTime()-i*7*864e5),e=new Date(s.getTime()+6*864e5);out.push([dayStr(s)+'|'+dayStr(e),'Week of '+s.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' (Mon to Sun)']);}
+    return out;
+  }
+  function rangeOf(v){
+    if(v==='last7'){var e=Date.now();return {from:dayStr(e-6*864e5),to:dayStr(e),label:'the last 7 days'};}
+    var p=v.split('|');return {from:p[0],to:p[1],label:'the week of '+fmtDay(p[0])};
+  }
+  var reportText='';
+  function renderReport(){
+    var sel=$('#rWeek'); if(!sel.options.length){sel.innerHTML=weekOptions().map(function(o){return '<option value="'+o[0]+'">'+esc(o[1])+'</option>';}).join('');}
+    var R=rangeOf(sel.value||'last7'), inR=function(d){return d&&d>=R.from&&d<=R.to;}, tsIn=function(ts){return inR(dayStr(ts));};
+    var enq=state.items.filter(function(i){return tsIn(i.ts)&&i.type!=='Careers';});
+    var byType=tally(enq,function(i){return i.type;});
+    var newLeads=leads.filter(function(l){return inR(l.first_seen)&&!vendorish(l);});
+    var hotHigh=newLeads.filter(function(l){return l.priority==='High';});
+    var untouched=leads.filter(function(l){return !vendorish(l)&&l.kind==='Prospect'&&l.status==='New'&&!l.owner&&l.first_seen&&l.first_seen<=dayStr(Date.now()-7*864e5)&&!(l.notes||[]).length;});
+    var al=intel.alerts.filter(function(a){return tsIn(a.ts);}), comp=al.filter(function(a){return /Competitor/.test(a.type);}), sw=al.filter(function(a){return a.type==='Switch alert'||a.type==='Account growth';});
+    var sd=(intel.social&&intel.social.daily||[]).filter(function(r){return inR(r.date);});
+    var plat=function(p,f){return sum(sd.filter(function(r){return r.platform===p;}),function(r){return r[f];});};
+    var posts=(intel.social&&intel.social.posts||[]).filter(function(p){return inR(p.date);}).sort(function(a,b){return (b.views||0)-(a.views||0);});
+    var web=(intel.social&&intel.social.web||[]).filter(function(w){return inR(w.date);});
+    var ls=(intel.linkedin&&intel.linkedin.summary)||{};
+    var acc=function(p){var a=((intel.social&&intel.social.accounts)||[]).find(function(x){return x.platform===p;});return a?a.followers:null;};
+    var h='', t=[];
+    var title='DELI LITES sales round-up';
+    var sub=fmtDay(R.from)+' to '+fmtDay(R.to)+' '+R.from.slice(0,4);
+    h+='<h2 class="anton">'+title+'</h2><p class="rsub">'+esc(sub)+' · prepared from the Enquiry Hub</p>';
+    t.push(title+' ('+sub+')','');
+    h+='<div class="kpis"><div><b>'+enq.length+'</b><span>Enquiries</span></div><div><b>'+newLeads.length+'</b><span>New businesses</span></div><div><b>'+hotHigh.length+'</b><span>New hot leads</span></div><div><b>'+untouched.length+'</b><span>Untouched 7+ days</span></div><div><b>'+comp.length+'</b><span>Competitor sightings</span></div><div><b>'+sw.length+'</b><span>Switch alerts</span></div></div>';
+    t.push('Enquiries: '+enq.length+' · New businesses: '+newLeads.length+' · New hot leads: '+hotHigh.length+' · Untouched 7+ days: '+untouched.length+' · Competitor sightings: '+comp.length+' · Switch alerts: '+sw.length,'');
+    var sec=function(name,items,empty){h+='<h3 class="anton">'+esc(name)+'</h3>'+(items.length?'<ul>'+items.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul>':'<p style="color:#7b766f;margin:0">'+esc(empty)+'</p>');t.push(name.toUpperCase());(items.length?items:[empty]).forEach(function(i){t.push('- '+i);});t.push('');};
+    sec('Website enquiries by type',byType.map(function(r){return r[0]+': '+r[1];}),'No enquiries in '+R.label+'.');
+    sec('New hot leads',hotHigh.slice(0,12).map(function(l){return l.org+(l.city?', '+l.city:'')+': '+(l.enquiry||('read '+(l.pages||'the site')))+(l.owner?' (with '+l.owner+')':' (not assigned)');}),'No new High-priority businesses.');
+    sec('Switch alerts and account growth',sw.map(function(a){return a.title+(a.owner?' (with '+a.owner+')':'');}),'None this week.');
+    sec('Competitors looking at us',comp.map(function(a){return a.title+': '+a.detail;}),'No competitor visits seen.');
+    sec('Leads nobody has touched for 7+ days',untouched.sort(function(a,b){return (a.priority==='High'?0:1)-(b.priority==='High'?0:1);}).slice(0,15).map(function(l){return l.org+(l.priority==='High'?' (High)':'')+', first seen '+fmtDay(l.first_seen);}).concat(untouched.length>15?['…and '+(untouched.length-15)+' more in the Hub']:[]),'Everything has an owner or a note.');
+    var soc=[];
+    if(sd.length){
+      soc.push('Facebook: '+nf(plat('Facebook','views'))+' views, '+nf(plat('Facebook','interactions'))+' interactions, '+nf(plat('Facebook','follows'))+' new follows, '+nf(plat('Facebook','link_clicks'))+' link clicks'+(acc('Facebook')!=null?' ('+nf(acc('Facebook'))+' followers)':''));
+      soc.push('Instagram: '+nf(plat('Instagram','views'))+' views, '+nf(plat('Instagram','interactions'))+' interactions, '+nf(plat('Instagram','follows'))+' new follows, '+nf(plat('Instagram','profile_visits'))+' profile visits'+(acc('Instagram')!=null?' ('+nf(acc('Instagram'))+' followers)':''));
+    }
+    if(ls.followers)soc.push('LinkedIn: '+nf(ls.followers)+' followers, '+nf(ls.new_followers)+' new and '+nf(ls.page_views)+' page views in '+(ls.period||'the last 30 days'));
+    soc.push('Page views on our site from social: '+web.length);
+    if(posts[0])soc.push('Best post: "'+String(posts[0].title||'').slice(0,90)+'" ('+posts[0].type+', '+fmtDay(posts[0].date)+'): '+nf(posts[0].views)+' views, '+nf(posts[0].interactions)+' interactions');
+    sec('Views, clicks and followers',soc,'No social figures for this week yet.');
+    $('#report').innerHTML=h; reportText=t.join('\n');
+    var to=state.config.team.filter(function(m){return m.email;});
+    $('#rTo').textContent=to.length?'“Email to the team” opens an email to '+to.map(function(m){return m.name;}).join(', ')+'. Change who gets it under Team & routing.':'Add the team’s email addresses under Team & routing and “Email to the team” will address it to them.';
+  }
+  $('#rWeek').addEventListener('change',renderReport);
+  $('#rCopy').addEventListener('click',function(){
+    var done=function(){toast('Copied. Paste it into an email.');};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(reportText).then(done,function(){toast('Couldn’t copy. Select the report and copy it instead.');});
+    else toast('Couldn’t copy. Select the report and copy it instead.');
+  });
+  $('#rPrint').addEventListener('click',function(){window.print();});
+  $('#rEmail').addEventListener('click',function(){
+    var to=state.config.team.filter(function(m){return m.email;}).map(function(m){return m.email;}).join(',');
+    var subj='DELI LITES sales round-up: '+$('#rWeek').selectedOptions[0].textContent;
+    var body=reportText.length>1800?reportText.slice(0,1800)+'\n\n(Full report in the Enquiry Hub.)':reportText;
+    location.href='mailto:'+encodeURIComponent(to).replace(/%2C/g,',')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  });
+
+  /* START */
+  auth=store();
+  if(auth){load(true).then(show).catch(function(){save(null);auth=null;});}
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 import { getStore } from "@netlify/blobs";
 
 const leadsStore = () => getStore({ name: "leads", consistency: "strong" });
+const intel = () => getStore({ name: "intel", consistency: "strong" });
 const KINDS = ["Prospect", "Existing customer", "Vendor / supplier", "Recruiter", "Competitor"];
 const PRIORITIES = ["High", "Medium", "Low"];
 const RANGE_PAGES = /fresh|bakery|heat to eat|caf|contact|deli\+|deli plus|halal|xxl|overnight oats|christmas/i;
@@ -47,6 +48,78 @@ function pagesList(v) {
   return arr.map((p) => clean(p, 80)).filter(Boolean);
 }
 
+/* ---- alerts ---- */
+const STOP = new Set(["the", "ltd", "limited", "plc", "llc", "inc", "co", "company", "group", "uk", "ni", "roi", "ireland", "irl", "and", "of", "all", "stores", "store", "shops", "retail", "retailers", "forecourts", "forecourt", "convenience", "foodservice", "sites", "outlets", "nationwide", "northern", "island", "republic", "independent", "independents", "wholesale", "via", "for", "in", "on", "a", "about", "own", "range"]);
+function words(s) {
+  return clean(s, 400).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+}
+function tokensFor(stockist) {
+  return clean(stockist, 400).replace(/\([^)]*\)/g, ",").split(/[,;/:+]|\band\b|\bvia\b/i)
+    .map((part) => words(part).filter((w) => !STOP.has(w) && !/^\d+$/.test(w)).join(" "))
+    .filter((t) => t.replace(/ /g, "").length >= 4);
+}
+/* Every stockist row whose names appear in the organisation's name, one per competitor. */
+function stockistMatches(org, stockists) {
+  const ow = " " + words(org).filter((w) => !STOP.has(w)).join(" ") + " ";
+  if (ow.trim().length < 3) return [];
+  const byComp = new Map();
+  for (const s of stockists) {
+    if (byComp.has(s.competitor_id)) continue;
+    if (tokensFor(s.stockist).some((t) => ow.includes(" " + t + " "))) byComp.set(s.competitor_id, s);
+  }
+  return [...byComp.values()];
+}
+function joinNames(a) { return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+function fmtWhen(ts) {
+  return new Date(ts).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+}
+function slugOf(s) { return clean(s, 120).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+
+async function raiseAlerts(freshById, hot, now) {
+  const store = intel();
+  const stockists = (await store.get("cfg/stockists", { type: "json" })) || [];
+  const day = new Date(now).toISOString().slice(0, 10);
+  const out = [];
+  const put = async (a) => {
+    const id = slugOf(`${day}-${a.type}-${a.lead_id}`);
+    if (await store.get(`a/${id}`)) return;
+    await store.setJSON(`a/${id}`, {
+      id, ts: now, priority: "High", owner: "", status: "open", notes: [], competitor_id: null,
+      history: [{ ts: now, text: "Raised by the website capture" }], ...a
+    });
+    out.push(id);
+  };
+  for (const [id, { lead, fresh, isNew }] of Object.entries(freshById)) {
+    const pages = [...new Set(fresh.map((h) => h.page).filter(Boolean))].join(", ") || lead.pages || "the website";
+    const when = fresh.length ? fmtWhen(fresh[fresh.length - 1].ts) : "";
+    if (lead.kind === "Competitor") {
+      await put({ type: "Competitor", lead_id: id, competitor_id: id.replace(/^comp-/, ""), title: `${lead.org} looked at our website`, detail: `Read ${pages}${when ? ", latest " + when : ""}.` });
+      continue;
+    }
+    if (/Vendor|Recruiter/.test(lead.kind)) continue;
+    const ms = stockistMatches(lead.org, stockists);
+    if (ms.length) {
+      const growth = lead.kind === "Existing customer";
+      const names = joinNames(ms.map((m) => m.competitor));
+      await put({
+        type: growth ? "Account growth" : "Switch alert", lead_id: id, competitor_id: ms[0].competitor_id,
+        competitor_ids: ms.map((m) => m.competitor_id),
+        title: growth ? `${lead.org} (a customer) also stocks ${names}` : `${lead.org} stocks ${names} and is looking at us`,
+        detail: ms.map((m) => `${m.competitor}: ${m.stockist}${m.region ? " (" + m.region + ")" : ""}`).join(". ") + `. They read ${pages}${when ? ", latest " + when : ""}.`
+      });
+      continue;
+    }
+    if (isNew && lead.priority === "High" && lead.kind === "Prospect") {
+      await put({ type: "Hot lead", lead_id: id, title: `${lead.org} read ${pages}`, detail: `New High-priority visitor${lead.city ? " in " + lead.city : ""}${when ? ", latest " + when : ""}.` });
+    }
+  }
+  for (const h of hot) {
+    await put({ type: "Hot lead", lead_id: h.id, title: `${h.org} is browsing hard`, detail: `${h.rangeViews7d} range-page views in the last 7 days without enquiring.` });
+  }
+  return out;
+}
+
 export default async (req) => {
   CORS = cors(req.headers.get("origin") || "");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -63,11 +136,12 @@ export default async (req) => {
   const rows = Array.isArray(b.leads) ? b.leads.slice(0, 100) : [];
   const store = leadsStore();
   const now = Date.now();
-  const result = { ok: true, added: [], updated: [], skipped: 0, hot: [] };
+  const result = { ok: true, added: [], updated: [], skipped: 0, hot: [], alerts: [] };
+  const freshById = {};
 
   for (const r of rows) {
     const id = clean(r.id, 80).toLowerCase();
-    if (!/^(net|ip|comp|enq)-[a-z0-9-]+$/.test(id) || !clean(r.org)) { result.skipped++; continue; }
+    if (!/^(net|ip|comp|enq|li)-[a-z0-9-]+$/.test(id) || !clean(r.org)) { result.skipped++; continue; }
 
     const hits = (Array.isArray(r.hits) ? r.hits : []).slice(0, 200)
       .map((h) => ({ ts: num(h.ts), page: clean(h.page, 80) }))
@@ -96,6 +170,7 @@ export default async (req) => {
       };
       await store.setJSON(key, lead);
       result.added.push(id);
+      freshById[id] = { lead, fresh: hits.length ? hits : pages.map((p) => ({ ts: now, page: p })), isNew: true };
       continue;
     }
 
@@ -124,6 +199,7 @@ export default async (req) => {
     }
     await store.setJSON(key, lead);
     result.updated.push(id);
+    if (fresh.length) freshById[id] = { lead, fresh, isNew: false };
   }
 
   /* Organisations that haven't enquired but read range pages 3+ times in the last 7 days. */
@@ -134,6 +210,11 @@ export default async (req) => {
     const n = (l.recent || []).filter((h) => h.ts >= week && RANGE_PAGES.test(h.page || "")).length;
     if (n >= 3) result.hot.push({ id, org: l.org, rangeViews7d: n });
   }
+
+  /* Alerts for the Hub: switch alerts, competitors and hot leads. */
+  try {
+    result.alerts = await raiseAlerts(freshById, result.hot, now);
+  } catch (e) { result.alertError = String(e).slice(0, 200); }
   return json(result);
 };
 
