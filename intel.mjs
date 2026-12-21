@@ -6,7 +6,7 @@ import { getStore } from "@netlify/blobs";
 const intel = () => getStore({ name: "intel", consistency: "strong" });
 
 const ALERT_TYPES = ["Switch alert", "Competitor", "Possible competitor", "Hot lead", "LinkedIn competitor", "Account growth", "Sign-in needed", "Other"];
-const SNAPSHOTS = ["social", "linkedin", "competitors", "ga"];
+const SNAPSHOTS = ["social", "linkedin", "competitors", "ga", "mentions"];
 
 /* The hourly task posts from the Squarespace admin page in the desktop app's browser. */
 const CAPTURE_ORIGINS = ["https://poodle-turbot-mc2n.squarespace.com"];
@@ -149,17 +149,18 @@ export default async (req) => {
   if (!isTeam(req)) return json({ error: "Wrong password" }, 401);
 
   if (req.method === "GET") {
-    const [alerts, social, linkedin, competitors, ga, stockists, last] = await Promise.all([
+    const [alerts, social, linkedin, competitors, ga, mentions, stockists, last] = await Promise.all([
       listPrefix("a/"),
       store.get("snap/social", { type: "json" }),
       store.get("snap/linkedin", { type: "json" }),
       store.get("snap/competitors", { type: "json" }),
       store.get("snap/ga", { type: "json" }),
+      store.get("snap/mentions", { type: "json" }),
       store.get("cfg/stockists", { type: "json" }),
       store.get("meta/last-capture", { type: "json" })
     ]);
     alerts.sort((a, b) => b.ts - a.ts);
-    return json({ alerts, social, linkedin, competitors, ga, stockists: stockists || [], lastCapture: last });
+    return json({ alerts, social, linkedin, competitors, ga, mentions, stockists: stockists || [], lastCapture: last });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 

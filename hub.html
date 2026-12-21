@@ -416,7 +416,7 @@ button{cursor:pointer}
       <div><h2 class="anton" id="hello">Morning</h2><p id="helloSub">Here’s what’s come in from the website.</p></div>
     </div>
 
-    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social</button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
+    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social</button><button data-v="ment">Mentions <span class="n hidden" id="mentBadge" title="New in the last 7 days">0</span></button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
 
     <section id="vEnq">
     <div class="stats" id="stats"></div>
@@ -521,6 +521,14 @@ button{cursor:pointer}
     </section>
 
     <!-- COMPETITORS -->
+    <section id="vMent" class="hidden">
+      <div class="lstats stats" id="mstats"></div>
+      <div class="filters"><div class="chips" id="mChips"></div></div>
+      <p class="asub" id="mSub"></p>
+      <div class="alist" id="mlist"></div>
+      <p class="inote">Posts and reels on Instagram, and posts on LinkedIn, that tag us, use our hashtags, or name us as “Deli Lites” or “DeliLites”. Checked once a day. Packaging shown without our name or a tag can’t be found this way. Private people are shown as “Personal account”.</p>
+    </section>
+
     <section id="vComp" class="hidden">
       <div id="cEmpty"></div>
       <div class="lstats stats" id="cstats"></div>
@@ -892,14 +900,14 @@ button{cursor:pointer}
   /* view switching */
   $('#views').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v);});
   function setView(v){
-    if(['enq','leads','ins','alerts','social','comp','report'].indexOf(v)<0)v='enq';
+    if(['enq','leads','ins','alerts','social','ment','comp','report'].indexOf(v)<0)v='enq';
     curView=v; try{localStorage.setItem(VKEY,v);}catch(_){}
     $$('#views button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
     $('#vEnq').classList.toggle('hidden',v!=='enq');
     $('#vLeads').classList.toggle('hidden',v!=='leads');
     $('#vIns').classList.toggle('hidden',v!=='ins');
-    ['alerts','social','comp','report'].forEach(function(k){$('#v'+{alerts:'Alerts',social:'Social',comp:'Comp',report:'Report'}[k]).classList.toggle('hidden',v!==k);});
-    if(['alerts','social','comp','report'].indexOf(v)>=0){if(intelLoaded)renderIntelAll();else loadIntel().catch(function(){toast('Couldn’t load alerts and social figures.');});}
+    ['alerts','social','ment','comp','report'].forEach(function(k){$('#v'+{alerts:'Alerts',social:'Social',ment:'Ment',comp:'Comp',report:'Report'}[k]).classList.toggle('hidden',v!==k);});
+    if(['alerts','social','ment','comp','report'].indexOf(v)>=0){if(intelLoaded)renderIntelAll();else loadIntel().catch(function(){toast('Couldn’t load alerts and social figures.');});}
     if(v==='enq'){renderStats();}
     else{
       setLeadSub();
@@ -909,7 +917,7 @@ button{cursor:pointer}
   }
   function setLeadSub(){
     if(curView==='enq')return;
-    if(['alerts','social','comp','report'].indexOf(curView)>=0){$('#helloSub').textContent=intelSub(curView);return;}
+    if(['alerts','social','ment','comp','report'].indexOf(curView)>=0){$('#helloSub').textContent=intelSub(curView);return;}
     if(!leadsLoaded){$('#helloSub').textContent='Loading leads…';return;}
     var h=leads.filter(isHot).length, b=leads.filter(function(l){return l.kind==='Prospect'&&l.enquired!=='Yes'&&!closed(l);}).length;
     $('#helloSub').textContent=curView==='ins'?'How leads are reaching us, and what they want.':(h?(h===1?'1 organisation is browsing hard without enquiring.':h+' organisations are browsing hard without enquiring.'):b+' organisations have browsed the site without enquiring.');
@@ -1169,6 +1177,8 @@ button{cursor:pointer}
     b.textContent=n; b.classList.toggle('hidden',!n); b.classList.toggle('n--red',hi);
     if(curView==='alerts')renderAlerts();
     if(curView==='social')renderSocial();
+    if(curView==='ment')renderMentions();
+    var mw=mentList().filter(function(m){return mentTs(m)>=Date.now()-7*864e5;}).length, mb=$('#mentBadge'); if(mb){mb.textContent=mw;mb.classList.toggle('hidden',!mw);}
     if(curView==='comp')renderComp();
     if(curView==='report')renderReport();
     setLeadSub();
@@ -1176,11 +1186,43 @@ button{cursor:pointer}
   function intelSub(v){
     if(v==='alerts'){var n=openAlerts().length;return n?(n===1?'1 alert needs someone.':n+' alerts need someone.'):'No open alerts. Switch alerts, competitor visits and hot leads land here.';}
     if(v==='social')return 'Facebook, Instagram and LinkedIn, and whether any of it turns into leads.';
+    if(v==='ment'){var mm=mentList(),w=mm.filter(function(m){return mentTs(m)>=Date.now()-7*864e5;}).length;return mm.length?(w?w+' new this week. ':'Nothing new this week. ')+'Who is talking about us on Instagram and LinkedIn.':'Who is talking about us on Instagram and LinkedIn.';}
     if(v==='comp')return 'Who we compete with, who they supply, and when they look at us.';
     if(v==='report')return 'The Monday round-up for the commercial team.';
     return '';
   }
   function noData(id,what){$(id).innerHTML='<div class="nodata"><b>No '+what+' yet</b>It arrives with the hourly check once it’s connected to the Hub, or from the tracker file under Leads → Import leads file.</div>';}
+
+  /* ---- mentions ---- */
+  var MCOL={Instagram:'#d6336c',LinkedIn:'#0a66c2'};
+  var MTABS=[['all','All'],['biz','Businesses'],['Instagram','Instagram'],['LinkedIn','LinkedIn'],['Tagged us','Tagged us'],['Hashtag','Hashtag'],['Named us','Named us']];
+  var mview={type:'all'};
+  function mentList(){var m=intel.mentions&&intel.mentions.list;return Array.isArray(m)?m.slice().sort(function(a,b){return mentTs(b)-mentTs(a);}):[];}
+  function mentTs(m){var t=Date.parse((m.date||'')+'T12:00:00Z');return isNaN(t)?0:t;}
+  function mmatch(m,t){t=t||mview.type;if(t==='all')return true;if(t==='biz')return !!m.business;if(t==='Instagram'||t==='LinkedIn')return m.platform===t;return m.kind===t;}
+  function renderMentions(){
+    var all=mentList(), week=Date.now()-7*864e5;
+    if(!all.length){$('#mstats').innerHTML='';$('#mChips').innerHTML='';$('#mSub').textContent='';noData('#mlist','mentions');return;}
+    $('#mstats').innerHTML=lstatBox(all.length,'Mentions found')+lstatBox(all.filter(function(m){return mentTs(m)>=week;}).length,'New in 7 days',all.some(function(m){return mentTs(m)>=week;})?'stat--new':'')+
+      lstatBox(all.filter(function(m){return m.business;}).length,'By businesses')+lstatBox(all.filter(function(m){return m.platform==='Instagram';}).length,'Instagram')+lstatBox(all.filter(function(m){return m.platform==='LinkedIn';}).length,'LinkedIn');
+    $('#mChips').innerHTML=MTABS.map(function(t){var n=all.filter(function(m){return mmatch(m,t[0]);}).length;var c=MCOL[t[0]];return '<button class="chip'+(mview.type===t[0]?' on':'')+'" data-mt="'+esc(t[0])+'" style="--c:'+(c||'#2c2926')+'">'+(c?'<i></i>':'')+esc(t[1])+' · '+n+'</button>';}).join('');
+    $$('#mChips [data-mt]').forEach(function(b){b.onclick=function(){mview.type=b.dataset.mt;renderMentions();};});
+    var m=intel.mentions||{};$('#mSub').textContent=m.as_of?'Last checked '+when(Date.parse(m.as_of))+'.':'';
+    var list=all.filter(function(x){return mmatch(x);});
+    $('#mlist').innerHTML=list.length?list.map(mcard).join(''):'<div class="empty" style="grid-column:1/-1"><b>Nothing here</b>Try another filter.</div>';
+    $$('#mlist [data-mlead]').forEach(function(b){b.onclick=function(){setView('leads');openLead(b.dataset.mlead);};});
+  }
+  function mcard(m){
+    var c=MCOL[m.platform]||'#9b968e', lead=m.business&&leads.find(function(l){return l.id===m.lead_id||(l.org&&m.account&&l.org.toLowerCase()===String(m.account).toLowerCase());});
+    var url=/^https:\/\/(www\.)?(instagram|linkedin)\.com\//.test(m.url||'')?m.url:'';
+    return '<article class="acard" style="--c:'+c+'">'+
+      '<div class="acard__top"><span class="tag"><i></i>'+esc(m.platform)+' · '+esc(m.kind||'Mention')+'</span><span class="age">'+esc(m.date?fmtDay(m.date):'')+'</span></div>'+
+      '<h4>'+esc(m.business?(m.account||'A business'):'Personal account')+'</h4>'+(m.summary?'<p>'+esc(m.summary)+'</p>':'')+
+      '<div class="acard__foot">'+(url?'<a class="btn btn--sm btn--ink" href="'+esc(url)+'" target="_blank" rel="noopener">'+(m.url_is_search?'Find it on '+esc(m.platform):'Open post')+'</a>':'')+
+      (lead?'<button class="btn btn--sm" data-mlead="'+esc(lead.id)+'">Open lead</button>':'')+
+      (m.found_by?'<span style="font-size:12px;color:var(--muted)">Found by '+esc(m.found_by)+'</span>':'')+'</div>'+
+    '</article>';
+  }
 
   /* ---- alerts ---- */
   var ATABS=[['open','Open'],['Switch alert','Switch'],['Competitor','Competitors'],['Hot lead','Hot leads'],['Account growth','Account growth'],['Sign-in needed','Sign-in'],['done','Dealt with']];
@@ -1424,6 +1466,8 @@ button{cursor:pointer}
     }
     if(ls.followers)soc.push('LinkedIn: '+nf(ls.followers)+' followers, '+nf(ls.new_followers)+' new and '+nf(ls.page_views)+' page views in '+(ls.period||'the last 30 days'));
     soc.push('Page views on our site from social: '+web.length);
+    var mwk=mentList().filter(function(m){return inR(m.date);});
+    if(mwk.length)soc.push('Mentions on Instagram and LinkedIn: '+mwk.length+(mwk.filter(function(m){return m.business;}).length?' ('+mwk.filter(function(m){return m.business;}).map(function(m){return m.account;}).filter(function(v,i,a){return a.indexOf(v)===i;}).slice(0,5).join(', ')+')':''));
     var g7=intel.ga&&intel.ga.period7;
     if(g7)soc.push('Website (Google Analytics, '+fmtDay(g7.start)+' to '+fmtDay(g7.end)+'): '+nf(g7.sessions)+' visits, '+nf(g7.leads)+' enquiries tracked'+((intel.ga.channels7||[]).length?'; top channel '+intel.ga.channels7[0].channel+' ('+nf(intel.ga.channels7[0].sessions)+')':''));
     if(posts[0])soc.push('Best post: "'+String(posts[0].title||'').slice(0,90)+'" ('+posts[0].type+', '+fmtDay(posts[0].date)+'): '+nf(posts[0].views)+' views, '+nf(posts[0].interactions)+' interactions');
