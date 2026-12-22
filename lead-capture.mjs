@@ -7,6 +7,9 @@ const leadsStore = () => getStore({ name: "leads", consistency: "strong" });
 const intel = () => getStore({ name: "intel", consistency: "strong" });
 const KINDS = ["Prospect", "Existing customer", "Vendor / supplier", "Recruiter", "Competitor"];
 const PRIORITIES = ["High", "Medium", "Low"];
+const CHANNELS = ["Travel", "Stadiums and events", "Retail and convenience", "Foodservice", "Private label"];
+/* Target leads: businesses we want to reach, whether or not they've been on the website. */
+function isTarget(r) { return r.target === true || /^frozen range plan$/i.test(clean(r.source, 120)); }
 const RANGE_PAGES = /fresh|bakery|heat to eat|caf|contact|deli\+|deli plus|halal|xxl|overnight oats|christmas/i;
 
 /* The hourly task posts from the Squarespace admin page in the desktop app's browser. */
@@ -140,8 +143,12 @@ export default async (req) => {
   const freshById = {};
 
   for (const r of rows) {
-    const id = clean(r.id, 80).toLowerCase();
-    if (!/^(net|ip|comp|enq|li)-[a-z0-9-]+$/.test(id) || !clean(r.org)) { result.skipped++; continue; }
+    if (!r || typeof r !== "object") { result.skipped++; continue; }
+    const target = isTarget(r);
+    /* A target can come without an id: it gets one from its name, so sending it again updates it. */
+    const id = clean(r.id, 80).toLowerCase() || (target && slugOf(r.org) ? `tgt-${slugOf(r.org).slice(0, 76)}` : "");
+    const okId = (target ? /^(net|ip|comp|enq|li|tgt|target)-[a-z0-9-]+$/ : /^(net|ip|comp|enq|li)-[a-z0-9-]+$/).test(id);
+    if (!okId || !clean(r.org)) { result.skipped++; continue; }
 
     const hits = (Array.isArray(r.hits) ? r.hits : []).slice(0, 200)
       .map((h) => ({ ts: num(h.ts), page: clean(h.page, 80) }))
@@ -152,6 +159,8 @@ export default async (req) => {
     if (!existing) {
       const pages = [...new Set([...pagesList(r.pages), ...hits.map((h) => h.page)])].slice(0, 12);
       const kind = KINDS.includes(r.kind) ? r.kind : "Prospect";
+      const visits = hits.length || Math.max(0, Math.round(num(r.visits) || 0));
+      const unseen = target && !visits;      /* a target that hasn't been on the website yet */
       const lead = {
         id, org: clean(r.org, 200), domain: clean(r.domain, 120).toLowerCase(),
         kind, sector: clean(r.sector, 80), city: clean(r.city, 120),
@@ -162,15 +171,18 @@ export default async (req) => {
         status: /Vendor|Recruiter|Competitor/.test(kind) ? "Not a lead" : "New",
         owner: "", notes: [],
         first_seen: day(r.first_seen) || new Date(now).toISOString().slice(0, 10),
-        last_seen: day(r.last_seen) || new Date(now).toISOString().slice(0, 10),
-        pages: pages.join("; "), visits: hits.length || Math.max(0, Math.round(num(r.visits) || 0)),
+        last_seen: day(r.last_seen) || (unseen ? "" : new Date(now).toISOString().slice(0, 10)),
+        pages: pages.join("; "), visits,
         network: clean(r.network, 200),
         recent: hits.slice(-100),
-        history: [{ ts: now, text: "Found by the website capture" }]
+        ...(CHANNELS.includes(r.channel) ? { channel: r.channel } : {}),
+        ...(target ? { target: true } : {}),
+        history: [{ ts: now, text: target ? "Added as a target" : "Found by the website capture" }]
       };
       await store.setJSON(key, lead);
       result.added.push(id);
-      freshById[id] = { lead, fresh: hits.length ? hits : pages.map((p) => ({ ts: now, page: p })), isNew: true };
+      /* No visit, no alert: alerts say what a business read on the website. */
+      if (!unseen) freshById[id] = { lead, fresh: hits.length ? hits : pages.map((p) => ({ ts: now, page: p })), isNew: true };
       continue;
     }
 
@@ -192,6 +204,12 @@ export default async (req) => {
     if ((lead.lat == null || lead.lon == null) && num(r.lat) != null && num(r.lon) != null) { lead.lat = num(r.lat); lead.lon = num(r.lon); }
     if (r.enquired === "Yes") lead.enquired = "Yes";
     if (!clean(lead.enquiry) && clean(r.enquiry)) lead.enquiry = clean(r.enquiry, 300);
+    /* Channel is a team field once it's set. */
+    if (typeof lead.channel !== "string" && CHANNELS.includes(r.channel)) lead.channel = r.channel;
+    if (target && !lead.target) {
+      lead.target = true;
+      lead.history = [...(Array.isArray(lead.history) ? lead.history : []), { ts: now, text: "Marked as a target" }].slice(-60);
+    }
     if (fresh.length) {
       lead.history = Array.isArray(lead.history) ? lead.history : [];
       lead.history.push({ ts: now, text: `Visited again: ${fresh.length} page view${fresh.length === 1 ? "" : "s"}` });

@@ -498,6 +498,7 @@ button{cursor:pointer}
           <option value="enquired">Have enquired</option>
           <option value="customers">Existing customers</option>
           <option value="mine">Mine</option>
+          <option value="targets">Targets</option>
           <option value="vendors">Vendors, recruiters, competitors</option>
           <option value="all">Everything</option>
         </select>
@@ -507,6 +508,9 @@ button{cursor:pointer}
         <select class="sel" id="lPrio" aria-label="Priority">
           <option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option>
         </select>
+        <select class="sel" id="lChannel" aria-label="Channel">
+          <option value="">Any channel</option><option>Travel</option><option>Stadiums and events</option><option>Retail and convenience</option><option>Foodservice</option><option>Private label</option><option value="none">No channel set</option>
+        </select>
       </div>
       <div class="lgrid">
         <div class="mapcard">
@@ -515,7 +519,7 @@ button{cursor:pointer}
             <svg id="mapSvg" viewBox="0 0 1000 1100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of Ireland and Great Britain with a pin for each lead"><g id="mapG"><path class="land" id="mapLand" d=""/><g id="mapPins"></g></g></svg>
             <div class="map__tip hidden" id="mapTip"></div>
           </div>
-          <div class="legend"><span style="--c:#b7d05c"><i></i>Enquired</span><span style="--c:#fdd505"><i></i>Browsing, no enquiry</span><span style="--c:#69b0df"><i></i>Existing customer</span><span style="--c:#ef3340"><i></i>Competitor</span></div>
+          <div class="legend"><span style="--c:#b7d05c"><i></i>Enquired</span><span style="--c:#fdd505"><i></i>Browsing, no enquiry</span><span style="--c:#9a6fc4"><i></i>Target, not visited yet</span><span style="--c:#69b0df"><i></i>Existing customer</span><span style="--c:#ef3340"><i></i>Competitor</span></div>
           <p class="mapnote" id="mapNote">Scroll or pinch to zoom, drag to move. Visitors are placed by their internet provider’s town, so pins are approximate.</p>
         </div>
         <div>
@@ -926,9 +930,10 @@ button{cursor:pointer}
 
   /* ===== LEADS & INSIGHTS ===== */
   var LAPI='/api/leads', VKEY='dl-hub-view', curView='enq', leads=[], leadsLoaded=false, leadOpen=null;
-  var lview={v:'sales',status:'',prio:'',q:''};
+  var lview={v:'sales',status:'',prio:'',channel:'',q:''};
   var LSTAT=['New','Contacted','Quoted','Won','Lost','Not a lead'], LPRIO=['High','Medium','Low'], LKIND=['Prospect','Existing customer','Vendor / supplier','Recruiter','Competitor'];
-  var PIN={enq:'#b7d05c',browse:'#fdd505',cust:'#69b0df',comp:'#ef3340'};
+  var LCHAN=['Travel','Stadiums and events','Retail and convenience','Foodservice','Private label'];
+  var PIN={enq:'#b7d05c',browse:'#fdd505',target:'#9a6fc4',cust:'#69b0df',comp:'#ef3340'};
   var geo=null, geoLoading=false, proj=null, mt={k:1,x:0,y:0};
 
   function lapi(method,body){
@@ -937,8 +942,10 @@ button{cursor:pointer}
   }
   function vendorish(l){return /Vendor|Recruiter|Competitor/.test(l.kind||'');}
   function closed(l){return /^(Won|Lost|Not a lead)$/.test(l.status||'');}
-  function pinCol(l){return l.kind==='Competitor'?PIN.comp:l.kind==='Existing customer'?PIN.cust:l.enquired==='Yes'?PIN.enq:PIN.browse;}
-  function kindLabel(l){return l.kind==='Prospect'?(l.enquired==='Yes'?'Enquired':'Browsing'):l.kind;}
+  function pinCol(l){return l.kind==='Competitor'?PIN.comp:l.kind==='Existing customer'?PIN.cust:l.enquired==='Yes'?PIN.enq:coldTarget(l)?PIN.target:PIN.browse;}
+  function kindLabel(l){return l.kind==='Prospect'?(l.enquired==='Yes'?'Enquired':coldTarget(l)?'Target':'Browsing'):l.kind;}
+  /* a target we've picked out that hasn't been on the website or enquired */
+  function coldTarget(l){return !!l.target&&l.kind==='Prospect'&&!l.visits&&l.enquired!=='Yes';}
   function isoDay(ms){return new Date(ms).toISOString().slice(0,10);}
   function dayAgo(d){if(!d)return '';var t=Date.parse(d+'T12:00:00Z');if(isNaN(t))return d;var n=Math.round((Date.parse(isoDay(Date.now())+'T12:00:00Z')-t)/864e5);return n<=0?'today':n===1?'yesterday':n<31?n+'d ago':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
   function isHot(l){
@@ -950,11 +957,13 @@ button{cursor:pointer}
   function lmatch(l){
     var v=lview.v;
     if(v==='sales'&&vendorish(l))return false;
-    if(v==='browsing'&&!(l.kind==='Prospect'&&l.enquired!=='Yes'))return false;
+    if(v==='browsing'&&!(l.kind==='Prospect'&&l.enquired!=='Yes'&&!coldTarget(l)))return false;
     if(v==='enquired'&&!(l.enquired==='Yes'&&!vendorish(l)))return false;
     if(v==='customers'&&l.kind!=='Existing customer')return false;
     if(v==='vendors'&&!vendorish(l))return false;
+    if(v==='targets'&&!l.target)return false;
     if(v==='mine'&&l.owner!==auth.name)return false;
+    if(lview.channel&&(l.channel||'none')!==lview.channel)return false;
     if(lview.status&&l.status!==lview.status)return false;
     if(lview.prio&&l.priority!==lview.prio)return false;
     if(lview.q){var hay=[l.org,(l.org_was||[]).join(' '),l.city,l.sector,l.source,l.enquiry,l.owner,l.pages,l.network,(l.notes||[]).map(function(n){return n.text;}).join(' ')].join(' ').toLowerCase();if(hay.indexOf(lview.q)<0)return false;}
@@ -984,7 +993,7 @@ button{cursor:pointer}
     if(curView==='enq')return;
     if(['tend','alerts','social','ment','comp','report'].indexOf(curView)>=0){$('#helloSub').textContent=intelSub(curView);return;}
     if(!leadsLoaded){$('#helloSub').textContent='Loading leads…';return;}
-    var h=leads.filter(isHot).length, b=leads.filter(function(l){return l.kind==='Prospect'&&l.enquired!=='Yes'&&!closed(l);}).length;
+    var h=leads.filter(isHot).length, b=leads.filter(function(l){return l.kind==='Prospect'&&l.enquired!=='Yes'&&!closed(l)&&!coldTarget(l);}).length;
     $('#helloSub').textContent=curView==='ins'?'How leads are reaching us, and what they want.':(h?(h===1?'1 organisation is browsing hard without enquiring.':h+' organisations are browsing hard without enquiring.'):b+' organisations have browsed the site without enquiring.');
   }
   function loadLeads(){
@@ -1003,11 +1012,12 @@ button{cursor:pointer}
   $('#lView').addEventListener('change',function(){lview.v=this.value;renderLList();drawMap();});
   $('#lStatus').addEventListener('change',function(){lview.status=this.value;renderLList();drawMap();});
   $('#lPrio').addEventListener('change',function(){lview.prio=this.value;renderLList();drawMap();});
+  $('#lChannel').addEventListener('change',function(){lview.channel=this.value;renderLList();drawMap();});
 
   function lstatBox(n,label,cls){return '<div class="stat'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+label+'</span></div>';}
   function counts(){
     var sales=leads.filter(function(l){return !vendorish(l);}), open=sales.filter(function(l){return l.kind==='Prospect'&&!closed(l);});
-    return {sales:sales,open:open,enq:open.filter(function(l){return l.enquired==='Yes';}).length,browse:open.filter(function(l){return l.enquired!=='Yes';}).length,
+    return {sales:sales,open:open,enq:open.filter(function(l){return l.enquired==='Yes';}).length,browse:open.filter(function(l){return l.enquired!=='Yes'&&!coldTarget(l);}).length,
       hot:leads.filter(isHot).length,highNew:sales.filter(function(l){return l.priority==='High'&&l.status==='New';}).length,won:sales.filter(function(l){return l.status==='Won';}).length};
   }
   function renderLStats(){
@@ -1066,7 +1076,7 @@ button{cursor:pointer}
       '<div class="card__top"><span class="tag"><i></i>'+esc(kindLabel(l))+'</span><span class="age">'+esc(dayAgo(l.last_seen))+'</span></div>'+
       '<h4>'+esc(l.org)+(l.org_confirmed===false?' <span class="pill pill--likely">Likely</span>':'')+'</h4>'+((l.city||l.sector)?'<div class="co">'+esc([l.city,l.sector].filter(Boolean).join(' · '))+'</div>':'')+
       (l.enquiry?'<p>'+esc(l.enquiry)+'</p>':l.pages?'<p>Read: '+esc(l.pages)+'</p>':'')+
-      '<div class="meta">'+(l.priority==='High'?'<span class="pill pill--high">High</span>':'')+'<span class="pill">'+esc(l.status||'New')+'</span>'+
+      '<div class="meta">'+(l.priority==='High'?'<span class="pill pill--high">High</span>':'')+'<span class="pill">'+esc(l.status||'New')+'</span>'+(l.target&&!coldTarget(l)?'<span class="pill">Target</span>':'')+(l.channel?'<span class="pill">'+esc(l.channel)+'</span>':'')+
         (l.hot?'<span><b>'+l.hot+'</b> range views this week</span>':l.visits?'<span><b>'+l.visits+'</b> visit'+(l.visits==1?'':'s')+'</span>':'')+
         (l.enquiries&&l.enquiries.length?'<span><b>'+l.enquiries.length+'</b> in the hub</span>':'')+
         (l.source?'<span>'+esc(l.source)+'</span>':'')+'</div>'+
@@ -1097,7 +1107,7 @@ button{cursor:pointer}
     $('#iSource').innerHTML=bars(tally(sales,function(l){return String(l.source||'').replace(/\s*\(.*\)$/,'');}),'#2c2926');
     $('#iInterest').innerHTML=bars(tally(sales,function(l){return l.interest;}),'#69b0df');
     $('#iStatus').innerHTML=bars(tally(sales,function(l){return l.status||'New';}).map(function(r){return [r[0],r[1],sc[r[0]]];}));
-    $('#iKind').innerHTML=bars(tally(leads,function(l){return kindLabel(l);}).map(function(r){var k=r[0];return [k,r[1],k==='Enquired'?PIN.enq:k==='Browsing'?'#e0bd00':k==='Existing customer'?PIN.cust:k==='Competitor'?PIN.comp:'#9b968e'];}));
+    $('#iKind').innerHTML=bars(tally(leads,function(l){return kindLabel(l);}).map(function(r){var k=r[0];return [k,r[1],k==='Enquired'?PIN.enq:k==='Browsing'?'#e0bd00':k==='Target'?PIN.target:k==='Existing customer'?PIN.cust:k==='Competitor'?PIN.comp:'#9b968e'];}));
   }
 
   /* map */
@@ -1215,14 +1225,14 @@ button{cursor:pointer}
       '<div class="dr__head" style="--c:'+c+'"><button class="dr__close" id="ldClose" aria-label="Close">×</button>'+
         '<span class="tag" style="--c:'+c+'"><i style="background:#2c2926"></i>'+esc(kindLabel(l))+'</span>'+(l.org_confirmed===false?' <span class="pill pill--likely">Likely, not confirmed</span>':'')+
         '<h2 class="anton">'+esc(l.org)+'</h2>'+((l.city||l.sector)?'<div class="co">'+esc([l.city,l.sector].filter(Boolean).join(' · '))+'</div>':'')+
-        '<div class="dr__meta">'+esc(['First seen '+(l.first_seen||'?'),'last seen '+dayAgo(l.last_seen),l.source].filter(Boolean).join(' · '))+'</div></div>'+
+        '<div class="dr__meta">'+esc(['First seen '+(l.first_seen||'?'),l.last_seen?'last seen '+dayAgo(l.last_seen):'not on the website yet',l.source].filter(Boolean).join(' · '))+'</div></div>'+
       '<div class="dr__body">'+
         '<form class="orgedit" id="ldOrgForm"><label for="ldOrg">Company name</label><div class="orgedit__row"><input class="inp" id="ldOrg" maxlength="200" required value="'+esc(l.org)+'"><button class="btn btn--sm btn--ink" type="submit">Save name</button></div>'+
           '<label class="orgedit__tick"><input type="checkbox" id="ldLikely"'+(l.org_confirmed===false?' checked':'')+'> Likely / not confirmed</label></form>'+
         '<div class="lseg">'+LSTAT.map(function(s){return '<button data-s="'+s+'" class="'+(l.status===s?'on':'')+'">'+s+'</button>';}).join('')+'</div>'+
         '<div class="row2"><div><label for="ldOwner">Owner</label><select class="sel" id="ldOwner"><option value="">Not assigned</option>'+teamOpts+'</select></div>'+
           '<div><label for="ldPrio">Priority</label><select class="sel" id="ldPrio">'+LPRIO.map(function(p){return '<option'+(p===l.priority?' selected':'')+'>'+p+'</option>';}).join('')+'</select></div></div>'+
-        '<div class="row2"><div><label for="ldKind">Type</label><select class="sel" id="ldKind">'+LKIND.map(function(k){return '<option'+(k===l.kind?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select></div><div></div></div>'+
+        '<div class="row2"><div><label for="ldKind">Type</label><select class="sel" id="ldKind">'+LKIND.map(function(k){return '<option'+(k===l.kind?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select></div><div><label for="ldChan">Channel</label><select class="sel" id="ldChan"><option value="">Not set</option>'+LCHAN.map(function(k){return '<option'+(k===l.channel?' selected':'')+'>'+k+'</option>';}).join('')+'</select></div></div>'+
         (l.enquiry?'<div class="sec"><h5>What they asked</h5><div class="msg">'+esc(l.enquiry)+'</div></div>':'')+
         (l.enquiries&&l.enquiries.length?'<div class="sec"><h5>In the enquiry board</h5><div class="links">'+l.enquiries.map(function(e){return '<button data-eid="'+esc(e.id)+'">'+esc(e.name||e.company||'Website enquiry')+' · '+esc(e.type||'')+'<small>'+when(e.ts)+' · '+esc({new:'New',progress:'In progress',done:'Done'}[e.status]||e.status||'')+(e.message?' · '+esc(e.message.slice(0,90)):'')+'</small></button>';}).join('')+'</div></div>':'')+
         '<div class="sec"><h5>Next step</h5><form class="fuform" id="fuForm"><input class="inp" id="fuStep" maxlength="200" aria-label="Next step" placeholder="e.g. Call about samples" value="'+esc(l.next_step||'')+'"><input class="inp" id="fuDate" type="date" aria-label="Follow-up date" required value="'+esc(l.next_date||'')+'">'+
@@ -1255,6 +1265,7 @@ button{cursor:pointer}
     $('#ldOwner').onchange=function(){lpatch(l.id,{owner:this.value},this.value?'Given to '+this.value+'.':'Unassigned.');};
     $('#ldPrio').onchange=function(){lpatch(l.id,{priority:this.value},'Priority set to '+this.value+'.');};
     $('#ldKind').onchange=function(){lpatch(l.id,{kind:this.value},'Marked as '+this.value+'.');};
+    $('#ldChan').onchange=function(){lpatch(l.id,{channel:this.value},this.value?'Channel set to '+this.value+'.':'Channel cleared.');};
     $('#lnoteForm').onsubmit=function(e){e.preventDefault();var t=$('#lnoteTxt').value.trim();if(t)lpatch(l.id,{note:t},'Note added.');};
     $$('[data-fq]',dr).forEach(function(b){b.onclick=function(){var n=+b.dataset.fq;$('#fuDate').value=n?workDay(n):localDay(0);};});
     $('#fuForm').onsubmit=function(e){e.preventDefault();var d=$('#fuDate').value;if(d)lpatch(l.id,{next_date:d,next_step:$('#fuStep').value.trim()},'Follow-up set for '+fmtDay(d)+'.');};
@@ -1638,9 +1649,9 @@ button{cursor:pointer}
     var R=rangeOf(sel.value||'last7'), inR=function(d){return d&&d>=R.from&&d<=R.to;}, tsIn=function(ts){return inR(dayStr(ts));};
     var enq=state.items.filter(function(i){return tsIn(i.ts)&&i.type!=='Careers';});
     var byType=tally(enq,function(i){return i.type;});
-    var newLeads=leads.filter(function(l){return inR(l.first_seen)&&!vendorish(l);});
+    var newLeads=leads.filter(function(l){return inR(l.first_seen)&&!vendorish(l)&&!coldTarget(l);});
     var hotHigh=newLeads.filter(function(l){return l.priority==='High';});
-    var untouched=leads.filter(function(l){return !vendorish(l)&&l.kind==='Prospect'&&l.status==='New'&&!l.owner&&l.first_seen&&l.first_seen<=dayStr(Date.now()-7*864e5)&&!(l.notes||[]).length;});
+    var untouched=leads.filter(function(l){return !vendorish(l)&&!coldTarget(l)&&l.kind==='Prospect'&&l.status==='New'&&!l.owner&&l.first_seen&&l.first_seen<=dayStr(Date.now()-7*864e5)&&!(l.notes||[]).length;});
     var al=intel.alerts.filter(function(a){return tsIn(a.ts);}), comp=al.filter(function(a){return /Competitor/.test(a.type);}), sw=al.filter(function(a){return a.type==='Switch alert'||a.type==='Account growth';});
     var sd=(intel.social&&intel.social.daily||[]).filter(function(r){return inR(r.date);});
     var plat=function(p,f){return sum(sd.filter(function(r){return r.platform===p;}),function(r){return r[f];});};
