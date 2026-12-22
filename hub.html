@@ -218,6 +218,25 @@ button{cursor:pointer}
 .hot__row{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .hot__row .card{flex:0 0 280px;scroll-snap-align:start}
 .hot__none{color:var(--muted);font-size:14px;background:#fff;border:1px dashed var(--line);border-radius:16px;padding:16px 18px}
+.fu{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 22px}
+.fu__head{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 10px}
+.fu__head h3{margin:0;font-size:22px}
+.fu__tabs{display:flex;gap:6px;flex-wrap:wrap}
+.fu__tabs button,.fuquick button{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12px}
+.fu__tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fu__mine{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.furow{display:grid;grid-template-columns:110px minmax(0,1fr) 170px 84px;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.furow__when{font-weight:700;font-size:13px}.furow__when.late{color:#c0202c}
+.furow__who{border:0;background:none;padding:0;text-align:left;min-width:0;color:inherit}
+.furow__who b,.furow__who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.furow__who span{color:var(--muted);font-size:13px}
+.furow__who:hover b{text-decoration:underline}
+.furow .sel{width:100%;height:36px;font-size:13px}
+.fu__none{color:var(--muted);font-size:14px;margin:0}
+.fuform{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:8px}
+.fuform .inp{width:100%}
+.fuquick{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.fuacts{grid-column:1/-1;display:flex;gap:8px}
+@media (max-width:640px){.furow{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.furow__when,.furow__own{grid-column:1/-1}.furow__own{order:3}.fuform{grid-template-columns:minmax(0,1fr)}.fu__mine{margin-left:0}}
 .lgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
 .mapcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;position:relative}
 .map{position:relative;width:100%;height:min(72vh,720px);border-radius:16px;overflow:hidden;background:#e9ecef;touch-action:none;cursor:grab}
@@ -438,7 +457,7 @@ button{cursor:pointer}
       <div><h2 class="anton" id="hello">Morning</h2><p id="helloSub">Here’s what’s come in from the website.</p></div>
     </div>
 
-    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span></button><button data-v="tend">Tenders <span class="n hidden" id="tendBadge" title="Open tenders">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social</button><button data-v="ment">Mentions <span class="n hidden" id="mentBadge" title="New in the last 7 days">0</span></button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
+    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span><span class="n n--red hidden" id="dueBadge" title="Follow-ups due">0</span></button><button data-v="tend">Tenders <span class="n hidden" id="tendBadge" title="Open tenders">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social</button><button data-v="ment">Mentions <span class="n hidden" id="mentBadge" title="New in the last 7 days">0</span></button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
 
     <section id="vEnq">
     <div class="stats" id="stats"></div>
@@ -456,6 +475,10 @@ button{cursor:pointer}
     <!-- LEADS -->
     <section id="vLeads" class="hidden">
       <div class="lstats stats" id="lstats"></div>
+      <div class="fu" id="fuBox">
+        <div class="fu__head"><h3 class="anton">Follow-ups</h3><div class="fu__tabs" id="fuTabs"></div><label class="fu__mine"><input type="checkbox" id="fuMine"> Only mine</label></div>
+        <div id="fuList"></div>
+      </div>
       <div class="hot">
         <h3 class="anton"><i class="pulse"></i>Hot right now</h3>
         <div class="hot__row" id="hotRow"></div>
@@ -636,7 +659,7 @@ button{cursor:pointer}
     load(true).then(function(){save(auth);show();}).catch(function(err){$('#lgErr').textContent=err.message==='auth'?'That password isn’t right.':'Couldn’t connect. Try again.';auth=null;});
   });
   $('#signOut').addEventListener('click',function(){save(null);location.hash='';location.reload();});
-  function show(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#who').innerHTML='<span class="av" style="background:#b7d05c;color:#2c2926">'+esc(initials(auth.name))+'</span>'+esc(auth.name);greet();render();setInterval(function(){load(false).catch(function(){});},45000);loadIntel().catch(function(){});var sv=null;try{sv=localStorage.getItem(VKEY);}catch(_){}setView(location.hash.length>1?'enq':(sv||'enq'));openFromHash();}
+  function show(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#who').innerHTML='<span class="av" style="background:#b7d05c;color:#2c2926">'+esc(initials(auth.name))+'</span>'+esc(auth.name);greet();render();setInterval(function(){load(false).catch(function(){});},45000);loadIntel().catch(function(){});var sv=null;try{sv=localStorage.getItem(VKEY);}catch(_){}setView(location.hash.length>1?'enq':(sv||'enq'));openFromHash();if(curView==='enq')loadLeads().catch(function(){});}
   function greet(){var h=new Date().getHours();$('#hello').textContent=(h<12?'Morning':h<18?'Afternoon':'Evening')+', '+(auth.name.split(' ')[0]||'team')+'.';}
 
   function load(first){
@@ -960,12 +983,12 @@ button{cursor:pointer}
   function loadLeads(){
     return lapi('GET').then(function(d){leads=d.leads||[];leadsLoaded=true;renderLeadsAll();if(leadOpen)renderLeadDrawer();});
   }
-  setInterval(function(){if(auth&&curView!=='enq'&&leadsLoaded&&!leadOpen)loadLeads().catch(function(){});},60000);
+  setInterval(function(){if(auth&&leadsLoaded&&!leadOpen)loadLeads().catch(function(){});},60000);
 
   function renderLeadsAll(){
     var hot=leads.filter(isHot).length, badge=$('#hotBadge');
     badge.textContent=hot; badge.classList.toggle('hidden',!hot);
-    setLeadSub(); renderLStats(); renderHot(); renderLList(); drawMap(); renderInsights();
+    setLeadSub(); renderLStats(); renderFollow(); renderHot(); renderLList(); drawMap(); renderInsights();
   }
 
   /* filters */
@@ -985,6 +1008,51 @@ button{cursor:pointer}
     $('#lstats').innerHTML='<div class="stat stat--new">'+(c.hot?'<i class="pulse"></i>':'')+'<b>'+c.hot+'</b><span>Hot this week</span></div>'+
       lstatBox(c.open.length,'Open prospects')+lstatBox(c.browse,'Browsing, no enquiry')+lstatBox(c.enq,'Have enquired')+lstatBox(c.highNew,'High priority, new',c.highNew?'stat--warn':'');
   }
+  /* ---- follow-ups ---- */
+  var fview={t:'',mine:false,all:false};
+  function localDay(n){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+(n||0));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  /* quick dates that land on a weekend move to Monday */
+  function workDay(n){var w=new Date(localDay(n)+'T12:00:00').getDay();return localDay(n+(w===6?2:w===0?1:0));}
+  function dayGap(d){return Math.round((Date.parse(d+'T12:00:00Z')-Date.parse(localDay(0)+'T12:00:00Z'))/864e5);}
+  function hasNext(l){return !!l.next_date&&!/^(Lost|Not a lead)$/.test(l.status||'');}
+  function isDue(l){return hasNext(l)&&l.next_date<=localDay(0);}
+  function isSoon(l){return hasNext(l)&&l.next_date>localDay(0)&&l.next_date<=localDay(7);}
+  /* an open enquiry nobody has picked up, here or on the enquiry board */
+  function noOwner(l){
+    if(l.owner||vendorish(l)||closed(l)||l.enquired!=='Yes')return false;
+    var e=l.enquiries||[];
+    return !e.some(function(x){return x.owner;})&&!(e.length&&e.every(function(x){return x.status==='done';}));
+  }
+  function nextLabel(d){var n=dayGap(d);return n<-1?-n+' days late':n===-1?'1 day late':n===0?'Today':n===1?'Tomorrow':fmtDay(d);}
+  function ownerOpts(l){return state.config.team.map(function(m){return '<option'+(m.name===l.owner?' selected':'')+'>'+esc(m.name)+'</option>';}).join('')+(l.owner&&!state.config.team.some(function(m){return m.name===l.owner;})?'<option selected>'+esc(l.owner)+'</option>':'');}
+  function furow(l,t){
+    var none=t==='none', sub=none?l.enquiry:(l.next_step||l.enquiry);
+    return '<div class="furow"><div class="furow__when'+(!none&&dayGap(l.next_date)<0?' late':'')+'">'+esc(none?dayAgo(l.last_seen):nextLabel(l.next_date))+'</div>'+
+      '<button class="furow__who" data-lid="'+esc(l.id)+'"><b>'+esc(l.org)+'</b><span>'+esc(sub||l.sector||'')+'</span></button>'+
+      '<div class="furow__own"><select class="sel" data-fown="'+esc(l.id)+'" aria-label="Owner for '+esc(l.org)+'"><option value="">Not assigned</option>'+ownerOpts(l)+'</select></div>'+
+      '<div>'+(none?(l.priority==='High'?'<span class="pill pill--high">High</span>':''):'<button class="btn btn--sm" data-fdone="'+esc(l.id)+'">Done</button>')+'</div></div>';
+  }
+  function renderFollow(){
+    var due=leads.filter(isDue), b=$('#dueBadge'); b.textContent=due.length; b.classList.toggle('hidden',!due.length);
+    var a=document.activeElement; if(a&&a.tagName==='SELECT'&&a.closest('#fuList'))return;
+    var mine=function(l){return !fview.mine||l.owner===auth.name;}, byDate=function(x,y){return x.next_date<y.next_date?-1:x.next_date>y.next_date?1:0;};
+    var sets={due:due.filter(mine).sort(byDate),soon:leads.filter(isSoon).filter(mine).sort(byDate),
+      none:leads.filter(noOwner).sort(function(x,y){return (y.priority==='High')-(x.priority==='High')||String(y.last_seen).localeCompare(String(x.last_seen));})};
+    var t=fview.t||(sets.due.length||!sets.none.length?'due':'none'), list=sets[t], max=6;
+    $('#fuTabs').innerHTML=[['due','Due today'],['soon','Next 7 days'],['none','No owner']].map(function(k){return '<button data-ft="'+k[0]+'" class="'+(k[0]===t?'on':'')+'" aria-pressed="'+(k[0]===t)+'">'+k[1]+' · '+sets[k[0]].length+'</button>';}).join('');
+    $('.fu__mine').classList.toggle('hidden',t==='none');
+    $('#fuList').innerHTML=list.length?(fview.all?list:list.slice(0,max)).map(function(l){return furow(l,t);}).join('')+(list.length>max?'<button class="btn btn--sm" id="fuAll" style="margin-top:12px">'+(fview.all?'Show fewer':'Show all '+list.length)+'</button>':''):
+      '<p class="fu__none">'+{due:'Nothing due. Open a lead and set its next step to see it here on the day.',soon:'Nothing planned for the next 7 days.',none:'Every open enquiry has an owner.'}[t]+'</p>';
+  }
+  $('#fuMine').addEventListener('change',function(){fview.mine=this.checked;fview.t=fview.t||'due';renderFollow();});
+  $('#fuBox').addEventListener('click',function(e){
+    var t=e.target.closest('[data-ft]'), d=e.target.closest('[data-fdone]');
+    if(t){fview.t=t.dataset.ft;fview.all=false;renderFollow();}
+    else if(d){d.disabled=true;lpatch(d.dataset.fdone,{next_done:true},'Follow-up done.').then(function(){d.disabled=false;});}
+    else if(e.target.id==='fuAll'){fview.all=!fview.all;renderFollow();}
+  });
+  $('#fuBox').addEventListener('change',function(e){var id=e.target.dataset.fown,v=e.target.value;if(id==null)return;e.target.blur();lpatch(id,{owner:v},v?'Given to '+v+'.':'Unassigned.').then(renderFollow);});
+
   function lcard(l){
     var c=pinCol(l);
     return '<article class="card" data-lid="'+esc(l.id)+'" style="--c:'+c+'">'+
@@ -995,8 +1063,8 @@ button{cursor:pointer}
         (l.hot?'<span><b>'+l.hot+'</b> range views this week</span>':l.visits?'<span><b>'+l.visits+'</b> visit'+(l.visits==1?'':'s')+'</span>':'')+
         (l.enquiries&&l.enquiries.length?'<span><b>'+l.enquiries.length+'</b> in the hub</span>':'')+
         (l.source?'<span>'+esc(l.source)+'</span>':'')+'</div>'+
-      '<div class="card__foot">'+(l.owner?'<span class="av">'+esc(initials(l.owner))+'</span><span class="card__owner">'+esc(l.owner)+'</span>':'<span class="av av--none">+</span><span class="card__owner" style="color:#7b766f">Not assigned</span>')+
-        '<span class="card__icons">'+(l.notes&&l.notes.length?'💬 '+l.notes.length:'')+'</span></div></article>';
+      '<div class="card__foot">'+(l.owner?'<span class="av">'+esc(initials(l.owner))+'</span><span class="card__owner">'+esc(l.owner)+'</span>':'<span class="av av--none">+</span><span class="card__owner" style="color:'+(noOwner(l)?'#c0202c':'#7b766f')+'">'+(noOwner(l)?'No owner':'Not assigned')+'</span>')+
+        '<span class="card__icons">'+(hasNext(l)?'<b style="'+(isDue(l)?'color:#c0202c':'')+'">'+esc(nextLabel(l.next_date))+'</b> ':'')+(l.notes&&l.notes.length?'💬 '+l.notes.length:'')+'</span></div></article>';
   }
   function renderHot(){
     var list=leads.filter(isHot).sort(function(a,b){return (b.hot||0)-(a.hot||0)||(b.visits||0)-(a.visits||0);}).slice(0,12);
@@ -1148,6 +1216,9 @@ button{cursor:pointer}
         '<div class="row2"><div><label for="ldKind">Type</label><select class="sel" id="ldKind">'+LKIND.map(function(k){return '<option'+(k===l.kind?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select></div><div></div></div>'+
         (l.enquiry?'<div class="sec"><h5>What they asked</h5><div class="msg">'+esc(l.enquiry)+'</div></div>':'')+
         (l.enquiries&&l.enquiries.length?'<div class="sec"><h5>In the enquiry board</h5><div class="links">'+l.enquiries.map(function(e){return '<button data-eid="'+esc(e.id)+'">'+esc(e.name||e.company||'Website enquiry')+' · '+esc(e.type||'')+'<small>'+when(e.ts)+' · '+esc({new:'New',progress:'In progress',done:'Done'}[e.status]||e.status||'')+(e.message?' · '+esc(e.message.slice(0,90)):'')+'</small></button>';}).join('')+'</div></div>':'')+
+        '<div class="sec"><h5>Next step</h5><form class="fuform" id="fuForm"><input class="inp" id="fuStep" maxlength="200" aria-label="Next step" placeholder="e.g. Call about samples" value="'+esc(l.next_step||'')+'"><input class="inp" id="fuDate" type="date" aria-label="Follow-up date" required value="'+esc(l.next_date||'')+'">'+
+          '<div class="fuquick">'+[[0,'Today'],[1,'Tomorrow'],[3,'In 3 days'],[7,'In a week'],[14,'In 2 weeks']].map(function(q){return '<button type="button" data-fq="'+q[0]+'">'+q[1]+'</button>';}).join('')+'</div>'+
+          '<div class="fuacts"><button class="btn btn--ink" type="submit">Save</button>'+(l.next_date?'<button class="btn" type="button" id="fuDone">Mark done</button>':'')+'</div></form></div>'+
         '<div class="sec"><h5>On the website</h5><dl class="kv">'+
           (l.visits?'<dt>Visits</dt><dd>'+l.visits+(l.hot?' ('+l.hot+' range-page views this week)':'')+'</dd>':'')+
           (l.pages?'<dt>Pages read</dt><dd>'+esc(l.pages)+'</dd>':'')+
@@ -1167,6 +1238,9 @@ button{cursor:pointer}
     $('#ldPrio').onchange=function(){lpatch(l.id,{priority:this.value},'Priority set to '+this.value+'.');};
     $('#ldKind').onchange=function(){lpatch(l.id,{kind:this.value},'Marked as '+this.value+'.');};
     $('#lnoteForm').onsubmit=function(e){e.preventDefault();var t=$('#lnoteTxt').value.trim();if(t)lpatch(l.id,{note:t},'Note added.');};
+    $$('[data-fq]',dr).forEach(function(b){b.onclick=function(){var n=+b.dataset.fq;$('#fuDate').value=n?workDay(n):localDay(0);};});
+    $('#fuForm').onsubmit=function(e){e.preventDefault();var d=$('#fuDate').value;if(d)lpatch(l.id,{next_date:d,next_step:$('#fuStep').value.trim()},'Follow-up set for '+fmtDay(d)+'.');};
+    if($('#fuDone'))$('#fuDone').onclick=function(){lpatch(l.id,{next_done:true},'Follow-up done.');};
     $$('[data-eid]',dr).forEach(function(b){b.onclick=function(){var eid=b.dataset.eid;if(!state.items.some(function(i){return i.id===eid;})){toast('That enquiry isn’t on the board any more.');return;}closeLead();setView('enq');open(eid);};});
   }
 

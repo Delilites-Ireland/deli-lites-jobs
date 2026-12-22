@@ -30,6 +30,15 @@ function authorised(req) {
   return diff === 0;
 }
 
+/* A follow-up date: YYYY-MM-DD and a real day, "" to clear it, or null if it isn't a date. */
+function followDay(v) {
+  const s = clean(v, 20);
+  if (!s) return "";
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.parse(s + "T12:00:00Z") : NaN;
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === s ? s : null;
+}
+const ukDay = (s) => s.split("-").reverse().join("/");
+
 /* ---- matching leads to hub enquiries by company ---- */
 const STOP = new Set(["the", "ltd", "limited", "plc", "llc", "inc", "co", "company", "group", "uk", "ni", "ireland", "irl", "and", "of", "name", "not", "given", "via", "for", "a"]);
 function normName(s) {
@@ -95,7 +104,7 @@ function shape(lead, links, now) {
     enquired: enquired ? "Yes" : "No",
     last_seen: lastSeen > (lead.last_seen || "") ? lastSeen : lead.last_seen,
     hot: hotScore(lead, now),
-    enquiries: links.map((e) => ({ id: e.id, ts: e.ts, type: e.type, status: e.status, name: e.name, company: e.company, message: clean(e.message, 200) }))
+    enquiries: links.map((e) => ({ id: e.id, ts: e.ts, type: e.type, status: e.status, owner: e.owner || "", name: e.name, company: e.company, message: clean(e.message, 200) }))
   };
 }
 
@@ -172,6 +181,22 @@ export default async (req) => {
     }
     if (b.priority && PRIORITIES.includes(b.priority) && b.priority !== lead.priority) {
       lead.priority = b.priority; lead.history.push({ ts: now, text: `${who} set priority to ${b.priority}` });
+    }
+    /* Follow-up: one next step with a date. Ticking it off clears both and keeps a line in the history. */
+    if (b.next_done === true) {
+      if (lead.next_date || lead.next_step) {
+        lead.history.push({ ts: now, text: `${who} did the follow-up${lead.next_step ? ": " + lead.next_step : ""}` });
+        lead.next_date = ""; lead.next_step = "";
+      }
+    } else if (typeof b.next_date === "string" || typeof b.next_step === "string") {
+      const d = typeof b.next_date === "string" ? followDay(b.next_date) : lead.next_date || "";
+      const s = typeof b.next_step === "string" ? clean(b.next_step, 200) : lead.next_step || "";
+      if (d === null) return json({ error: "That isn't a date" }, 400);
+      if (s && !d) return json({ error: "A follow-up needs a date" }, 400);
+      if (d !== (lead.next_date || "") || s !== (lead.next_step || "")) {
+        lead.next_date = d; lead.next_step = s;
+        lead.history.push({ ts: now, text: d ? `${who} set a follow-up for ${ukDay(d)}${s ? ": " + s : ""}` : `${who} cleared the follow-up` });
+      }
     }
     if (typeof b.owner === "string" && clean(b.owner, 80) !== lead.owner) {
       lead.owner = clean(b.owner, 80);
