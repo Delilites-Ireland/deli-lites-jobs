@@ -1,4 +1,4 @@
-/* The Enquiry Hub's sales-intelligence API: alerts, social, LinkedIn, competitors and stockists.
+/* The Enquiry Hub's sales-intelligence API: alerts, social, LinkedIn, competitors, stockists and tenders.
    Team calls need the hub password (HUB_PASSWORD, sent as x-hub-key).
    The hourly "Deli Lites lead capture" task posts with the capture key (CAPTURE_SECRET, sent as x-capture-key). */
 import { getStore } from "@netlify/blobs";
@@ -7,6 +7,8 @@ const intel = () => getStore({ name: "intel", consistency: "strong" });
 
 const ALERT_TYPES = ["Switch alert", "Competitor", "Possible competitor", "Hot lead", "LinkedIn competitor", "Account growth", "Sign-in needed", "Other"];
 const SNAPSHOTS = ["social", "linkedin", "competitors", "ga", "mentions"];
+const TENDER_CATEGORIES = ["Travel", "Stadiums and events", "Defence", "Health and care", "Education", "Public sector and workplace", "Food distribution frameworks"];
+const TENDER_STATUSES = ["New", "Reviewing", "Bidding", "Partnering", "Not for us", "Closed"];
 
 /* The hourly task posts from the Squarespace admin page in the desktop app's browser. */
 const CAPTURE_ORIGINS = ["https://poodle-turbot-mc2n.squarespace.com"];
@@ -120,6 +122,94 @@ async function saveSnapshots(b, now) {
   return saved;
 }
 
+/* ---- tenders ----
+   Each tender is kept under its own id (t/<id>). The feed owns the notice details;
+   status, owner, notes and history belong to the team and are never overwritten. */
+function tenderCategory(v) {
+  const s = clean(typeof v === "object" && v ? v.name || v.id : v, 80);
+  const key = (x) => x.toLowerCase().replace(/&/g, "and").replace(/\s+/g, " ");
+  return TENDER_CATEGORIES.find((c) => key(c) === key(s)) || s;
+}
+/* 2027-01-31, 2027-01-31T12:00:00Z and 31/01/2027 all become 2027-01-31. Anything else is kept as written. */
+function tenderDay(v) {
+  const s = clean(v, 60);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : s;
+}
+function tenderValue(r) {
+  if (typeof r.value !== "number") return clean(r.value, 120);
+  const sign = { GBP: "£", EUR: "€" }[clean(r.currency, 3).toUpperCase()] || "";
+  return sign + r.value.toLocaleString("en-GB");
+}
+/* Only the details that were sent, so a short update doesn't blank the rest. */
+function tenderDetails(r) {
+  const out = {};
+  const put = (k, v) => { if (v) out[k] = v; };
+  put("category", tenderCategory(r.category));
+  put("subcategory", clean(r.subcategory, 120));
+  put("buyer", clean(r.buyer, 200));
+  put("title", clean(r.title, 300));
+  put("food", clean(Array.isArray(r.food) ? r.food.join(", ") : r.food, 400));
+  put("route", clean(r.route, 300));
+  put("value", tenderValue(r));
+  put("deadline", tenderDay(r.deadline));
+  put("notice_type", clean(r.notice_type || r.type, 80));
+  const fit = clean(r.fit, 20).toLowerCase();
+  put("fit", fit.startsWith("strong") ? "Strong" : fit.startsWith("partial") ? "Partial" : "");
+  const url = clean(r.url || r.link || r.notice_url, 600);
+  put("url", /^https?:\/\//i.test(url) ? url : "");
+  return out;
+}
+
+async function saveTenders(part, now) {
+  if (!part || typeof part !== "object") return null;
+  const store = intel();
+  const result = { added: [], updated: [], unchanged: 0, skipped: 0 };
+  const rows = new Map();
+  for (const r of (Array.isArray(part.list) ? part.list : []).slice(0, 500)) {
+    const id = r && typeof r === "object" ? slug(r.id) || slug(`${clean(r.buyer)} ${clean(r.title)}`) : "";
+    if (!id || !clean(r.title)) { result.skipped++; continue; }
+    rows.set(id, r);
+  }
+  const save = async ([id, r]) => {
+    const key = `t/${id}`;
+    const details = tenderDetails(r);
+    const old = await store.get(key, { type: "json" });
+    if (!old) {
+      await store.setJSON(key, {
+        id, ...details,
+        status: TENDER_STATUSES.includes(r.status) ? r.status : "New",
+        owner: clean(r.owner, 80), notes: [],
+        history: [{ ts: now, text: "Found by the tender check" }],
+        added: now, updated: now
+      });
+      result.added.push(id);
+      return;
+    }
+    const changed = Object.keys(details).filter((k) => details[k] !== old[k]);
+    if (!changed.length) { result.unchanged++; return; }
+    const next = { ...old, ...details, updated: now };
+    if (changed.includes("deadline") && old.deadline) {
+      next.history = [...(Array.isArray(old.history) ? old.history : []), { ts: now, text: `Deadline changed from ${old.deadline} to ${details.deadline}` }].slice(-60);
+    }
+    await store.setJSON(key, next);
+    result.updated.push(id);
+  };
+  /* A few at a time, so a long list finishes inside the function's time limit. */
+  const all = [...rows];
+  for (let i = 0; i < all.length; i += 20) await Promise.all(all.slice(i, i + 20).map(save));
+
+  const meta = (await store.get("cfg/tenders", { type: "json" })) || {};
+  const cats = (Array.isArray(part.categories) ? part.categories : []).slice(0, 30).map(tenderCategory).filter(Boolean);
+  await store.setJSON("cfg/tenders", {
+    as_of: clean(part.as_of, 40) || new Date(now).toISOString(),
+    categories: cats.length ? [...new Set(cats)] : meta.categories || [],
+    received: now
+  });
+  return result;
+}
+
 export default async (req) => {
   const origin = req.headers.get("origin") || "";
   const cors = corsFor(origin);
@@ -141,15 +231,16 @@ export default async (req) => {
     if (b.ping) return json({ ok: true }, 200, cors);   /* key check only */
     const saved = await saveSnapshots(b, now);
     const alerts = await addAlerts(b.alerts, now, "");
+    const tenders = await saveTenders(b.tenders, now);
     await store.setJSON("meta/last-capture", { ts: now, saved, alerts: alerts.length });
-    return json({ ok: true, saved, alerts }, 200, cors);
+    return json({ ok: true, saved, alerts, ...(tenders ? { tenders } : {}) }, 200, cors);
   }
 
   /* ---- the team ---- */
   if (!isTeam(req)) return json({ error: "Wrong password" }, 401);
 
   if (req.method === "GET") {
-    const [alerts, social, linkedin, competitors, ga, mentions, stockists, last] = await Promise.all([
+    const [alerts, social, linkedin, competitors, ga, mentions, stockists, last, tenders, tmeta] = await Promise.all([
       listPrefix("a/"),
       store.get("snap/social", { type: "json" }),
       store.get("snap/linkedin", { type: "json" }),
@@ -157,10 +248,12 @@ export default async (req) => {
       store.get("snap/ga", { type: "json" }),
       store.get("snap/mentions", { type: "json" }),
       store.get("cfg/stockists", { type: "json" }),
-      store.get("meta/last-capture", { type: "json" })
+      store.get("meta/last-capture", { type: "json" }),
+      listPrefix("t/"),
+      store.get("cfg/tenders", { type: "json" })
     ]);
     alerts.sort((a, b) => b.ts - a.ts);
-    return json({ alerts, social, linkedin, competitors, ga, mentions, stockists: stockists || [], lastCapture: last });
+    return json({ alerts, social, linkedin, competitors, ga, mentions, stockists: stockists || [], lastCapture: last, tenders: { as_of: tmeta?.as_of || "", categories: tmeta?.categories || [], list: tenders } });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -196,6 +289,25 @@ export default async (req) => {
     return json({ ok: true, alert: a });
   }
 
+  if (b.action === "tender-update") {
+    const key = `t/${slug(b.id)}`;
+    const t = await store.get(key, { type: "json" });
+    if (!t) return json({ error: "Not found" }, 404);
+    t.history = Array.isArray(t.history) ? t.history : [];
+    t.notes = Array.isArray(t.notes) ? t.notes : [];
+    if (TENDER_STATUSES.includes(b.status) && b.status !== t.status) {
+      t.status = b.status;
+      t.history.push({ ts: now, text: `${who} set status to ${b.status}` });
+    }
+    if (typeof b.owner === "string" && clean(b.owner, 80) !== t.owner) {
+      t.owner = clean(b.owner, 80);
+      t.history.push({ ts: now, text: t.owner ? `${who} gave it to ${t.owner}` : `${who} unassigned it` });
+    }
+    if (clean(b.note)) t.notes.push({ ts: now, by: who, text: clean(b.note, 2000) });
+    await store.setJSON(key, t);
+    return json({ ok: true, tender: t });
+  }
+
   if (b.action === "alert-add") {
     const added = await addAlerts([{ ...b.alert, ts: now }], now, who);
     const a = added[0] ? await store.get(`a/${added[0]}`, { type: "json" }) : null;
@@ -226,7 +338,8 @@ export default async (req) => {
         stockists = rows.length;
       }
     }
-    return json({ ok: true, saved, alerts: alerts.length, stockists });
+    const tenders = await saveTenders(b.tenders, now);
+    return json({ ok: true, saved, alerts: alerts.length, stockists, ...(tenders ? { tenders } : {}) });
   }
 
   return json({ error: "Unknown action" }, 400);
