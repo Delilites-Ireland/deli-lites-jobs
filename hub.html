@@ -387,6 +387,12 @@ button{cursor:pointer}
 .trow__act .btn:disabled,.ppaste .btn:disabled{opacity:.4;cursor:not-allowed}
 @media (max-width:640px){.pform{grid-template-columns:minmax(0,1fr)}}
 
+/* morning list */
+.mlist{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:14px;overflow-wrap:anywhere}
+.mlist b{display:block}
+.mlist h5{margin:12px 0 4px;font-size:13.5px}
+.mlist ul{margin:0;padding-left:18px}
+
 /* posts calendar */
 .pcal__nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .pcal__nav h3{margin:0 8px 0 0;font-size:20px;min-width:170px}
@@ -890,7 +896,9 @@ button{cursor:pointer}
       '<div class="set"><h4 class="anton">Enquiry types</h4><p class="help">Match these to the options in the “Enquiry type” dropdown on your website forms.</p><div id="typeRows">'+
         draft.types.map(function(t,i){return '<div class="typerow"><input type="color" data-ti="'+i+'" value="'+esc(t.colour)+'"><input class="inp" data-ti="'+i+'" data-tk="name" value="'+esc(t.name)+'"><span></span><button class="x" data-del-type="'+i+'" aria-label="Remove">×</button></div>';}).join('')+
       '</div><button class="btn btn--sm" id="addType">+ Add type</button></div>'+
-      '<div class="set"><h4 class="anton">Teams alerts</h4><div class="teams"><b class="'+(state.teams?'ok':'')+'"><i></i>'+(state.teams?'Connected to a Teams channel':'Not connected yet')+'</b>'+(state.teams?'<button class="btn btn--sm" id="testTeams">Send a test message</button>':'<span style="font-size:13px;color:#7b766f">Add the Teams webhook in Netlify to switch this on.</span>')+'</div></div>'+
+      '<div class="set"><h4 class="anton">Teams alerts</h4><div class="teams"><b class="'+(state.teams?'ok':'')+'"><i></i>'+(state.teams?'Connected to a Teams channel':'Not connected yet')+'</b>'+(state.teams?'<button class="btn btn--sm" id="testTeams">Send a test message</button>':'<span style="font-size:13px;color:#7b766f">Add the Teams webhook in Netlify to switch this on.</span>')+'</div>'+
+        '<p class="help" style="margin:14px 0 10px">At 8am, Monday to Friday, '+(state.teams?'the channel gets':'the channel will get')+' a list of follow-ups due, enquiries with no owner, tenders closing within 14 days and LinkedIn posts to sort. Nothing is sent when the list is empty.</p>'+
+        '<button class="btn btn--sm" id="mSee" type="button">See today’s list</button><div id="mBox" aria-live="polite"></div></div>'+
       '<div class="set"><h4 class="anton">Hourly check key</h4><p class="help">Only needed on the office Mac, in Claude’s browser, so the hourly check can send leads, alerts and social figures here. Paste the CAPTURE_SECRET from Netlify. It is kept in this browser only, never sent to the team or shown again.</p>'+
         '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input class="inp" id="capKey" type="password" autocomplete="off" placeholder="'+(capKey()?'Saved in this browser':'Paste the key')+'" style="flex:1 1 260px">'+
         '<button class="btn btn--sm" id="capSave" type="button">Save key</button>'+(capKey()?'<button class="btn btn--sm btn--ghost" id="capClear" type="button">Remove</button>':'')+'</div>'+
@@ -910,6 +918,19 @@ button{cursor:pointer}
         try{localStorage.setItem(CAPK,v);}catch(_){toast('This browser won’t save it.');return;}toast('Key saved in this browser.');renderSettings();
       }).catch(function(){toast('Couldn’t check the key. Try again.');});};
     if($('#capClear'))$('#capClear').onclick=function(){try{localStorage.removeItem(CAPK);}catch(_){}toast('Key removed from this browser.');renderSettings();};
+    $('#mSee').onclick=function(){
+      var btn=this;btn.disabled=true;
+      api('POST',{action:'morning-list'}).then(function(r){
+        btn.disabled=false;var box=$('#mBox');if(!box)return;
+        if(!r||!r.sections){toast('Couldn’t get the list. Try again.');return;}
+        box.innerHTML='<div class="mlist">'+(r.total?'<b>'+esc(r.title)+'</b>'+r.sections.map(function(s){return '<h5>'+esc(s.title)+' ('+s.count+')</h5><ul>'+s.lines.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+(s.more?'<li>and '+s.more+' more</li>':'')+'</ul>';}).join('')+
+          (state.teams?'<button class="btn btn--sm btn--ink" id="mSend" type="button" style="margin-top:14px">Send it to Teams now</button>':''):'<b>Nothing to sort today.</b>')+'</div>';
+        if($('#mSend'))$('#mSend').onclick=function(){
+          var s=this;s.disabled=true;
+          api('POST',{action:'morning-send'}).then(function(x){s.disabled=false;toast(x&&x.ok?'List sent to Teams.':x&&x.empty?'Nothing to send.':'Teams didn’t accept the message.');},function(){s.disabled=false;toast('Couldn’t send it. Try again.');});
+        };
+      },function(){btn.disabled=false;toast('Couldn’t get the list. Try again.');});
+    };
     if($('#testTeams'))$('#testTeams').onclick=function(){api('POST',{action:'test-teams'}).then(function(r){toast(r.ok?'Test message sent to Teams.':'Teams didn’t accept the message.');});};
     $('#saveSet').onclick=function(){
       draft.team=draft.team.filter(function(m){return m.name.trim();});

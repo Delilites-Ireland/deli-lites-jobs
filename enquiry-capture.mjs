@@ -23,7 +23,7 @@ const DEFAULT_CONFIG = {
 const enquiries = () => getStore({ name: "enquiries", consistency: "strong" });
 const settings = () => getStore({ name: "hub-settings", consistency: "strong" });
 
-async function getConfig() {
+export async function getConfig() {
   const c = await settings().get("config", { type: "json" });
   return { ...DEFAULT_CONFIG, ...(c || {}) };
 }
@@ -40,7 +40,7 @@ function clean(v, max = 4000) {
 }
 
 /* Post a card to a Teams channel through a Teams "Workflows" webhook (TEAMS_WEBHOOK env var). */
-async function postToTeams({ title, lines = [], colour = "Accent", link, linkLabel = "Open in the Enquiry Hub" }) {
+export async function postToTeams({ title, lines = [], colour = "Accent", link, linkLabel = "Open in the Enquiry Hub" }) {
   const url = process.env.TEAMS_WEBHOOK;
   if (!url) return { skipped: true };
   const card = {
