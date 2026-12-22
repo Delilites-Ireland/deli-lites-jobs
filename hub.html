@@ -311,6 +311,28 @@ button{cursor:pointer}
 .anote{display:flex;gap:6px;margin-top:8px}
 .anote input{flex:1;height:34px;border-radius:999px;border:1px solid var(--line);padding:0 14px;font-size:13px;outline:none}
 
+/* tenders */
+.tlist{display:flex;flex-direction:column;gap:10px}
+.trow{display:grid;grid-template-columns:130px minmax(0,1fr) 180px;gap:20px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.trow.done{opacity:.62}
+.trow__when b{display:block;font-size:14px}
+.trow__when span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.trow__when.soon b,.trow__when.soon span{color:#c0202c;font-weight:700}
+.trow__cat{font-size:12.5px;font-weight:600;color:var(--muted)}
+.trow__cat .pill{margin-left:6px;color:var(--ink)}
+.trow h4{margin:6px 0 2px;font-size:16px;line-height:1.3}
+.trow__buyer{font-size:14px}
+.trow dl{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0 0;font-size:13.5px}
+.trow dl div{max-width:100%}
+.trow dt{font-size:12px;color:var(--muted)}
+.trow dd{margin:0;overflow-wrap:anywhere}
+.trow details{margin-top:12px;font-size:13px}
+.trow summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.trow__note{margin-top:8px}
+.trow__act{display:flex;flex-direction:column;gap:8px}
+.trow__act .sel{width:100%;height:38px;font-size:13px}
+@media (max-width:820px){.trow{grid-template-columns:1fr;gap:12px;padding:16px}.trow__when{display:flex;gap:10px;align-items:baseline}.trow__when span{margin:0}#vTend .filters .sel{flex:1 1 30%}}
+
 /* social */
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin:0 0 16px}
 .sgrid--2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
@@ -416,7 +438,7 @@ button{cursor:pointer}
       <div><h2 class="anton" id="hello">Morning</h2><p id="helloSub">Here’s what’s come in from the website.</p></div>
     </div>
 
-    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social</button><button data-v="ment">Mentions <span class="n hidden" id="mentBadge" title="New in the last 7 days">0</span></button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
+    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span></button><button data-v="tend">Tenders <span class="n hidden" id="tendBadge" title="Open tenders">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social</button><button data-v="ment">Mentions <span class="n hidden" id="mentBadge" title="New in the last 7 days">0</span></button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
 
     <section id="vEnq">
     <div class="stats" id="stats"></div>
@@ -472,6 +494,19 @@ button{cursor:pointer}
         </div>
       </div>
       <div class="limport"><span>Moving leads, alerts, social and competitor figures over from the old tracker?</span><label class="btn btn--sm">Import tracker file<input type="file" id="leadFile" accept=".json,application/json" hidden></label></div>
+    </section>
+
+    <!-- TENDERS -->
+    <section id="vTend" class="hidden">
+      <div class="filters"><div class="chips" id="tChips"></div></div>
+      <div class="filters">
+        <input class="search" id="tq" type="search" placeholder="Search buyers, titles, food, notes" aria-label="Search tenders">
+        <select class="sel" id="tFit" aria-label="Fit"><option value="">Any fit</option><option>Strong</option><option>Partial</option></select>
+        <select class="sel" id="tStatus" aria-label="Status"><option value="open">Open tenders</option><option value="">Any status</option><option>New</option><option>Reviewing</option><option>Bidding</option><option>Partnering</option><option>Not for us</option><option>Closed</option></select>
+        <select class="sel" id="tOwner" aria-label="Owner"></select>
+      </div>
+      <p class="asub" id="tSub"></p>
+      <div class="tlist" id="tlist"></div>
     </section>
 
     <!-- INSIGHTS -->
@@ -900,14 +935,14 @@ button{cursor:pointer}
   /* view switching */
   $('#views').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v);});
   function setView(v){
-    if(['enq','leads','ins','alerts','social','ment','comp','report'].indexOf(v)<0)v='enq';
+    if(['enq','leads','tend','ins','alerts','social','ment','comp','report'].indexOf(v)<0)v='enq';
     curView=v; try{localStorage.setItem(VKEY,v);}catch(_){}
     $$('#views button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
     $('#vEnq').classList.toggle('hidden',v!=='enq');
     $('#vLeads').classList.toggle('hidden',v!=='leads');
     $('#vIns').classList.toggle('hidden',v!=='ins');
-    ['alerts','social','ment','comp','report'].forEach(function(k){$('#v'+{alerts:'Alerts',social:'Social',ment:'Ment',comp:'Comp',report:'Report'}[k]).classList.toggle('hidden',v!==k);});
-    if(['alerts','social','ment','comp','report'].indexOf(v)>=0){if(intelLoaded)renderIntelAll();else loadIntel().catch(function(){toast('Couldn’t load alerts and social figures.');});}
+    ['tend','alerts','social','ment','comp','report'].forEach(function(k){$('#v'+{tend:'Tend',alerts:'Alerts',social:'Social',ment:'Ment',comp:'Comp',report:'Report'}[k]).classList.toggle('hidden',v!==k);});
+    if(['tend','alerts','social','ment','comp','report'].indexOf(v)>=0){if(intelLoaded)renderIntelAll();else loadIntel().catch(function(){toast(v==='tend'?'Couldn’t load tenders.':'Couldn’t load alerts and social figures.');});}
     if(v==='enq'){renderStats();}
     else{
       setLeadSub();
@@ -917,7 +952,7 @@ button{cursor:pointer}
   }
   function setLeadSub(){
     if(curView==='enq')return;
-    if(['alerts','social','ment','comp','report'].indexOf(curView)>=0){$('#helloSub').textContent=intelSub(curView);return;}
+    if(['tend','alerts','social','ment','comp','report'].indexOf(curView)>=0){$('#helloSub').textContent=intelSub(curView);return;}
     if(!leadsLoaded){$('#helloSub').textContent='Loading leads…';return;}
     var h=leads.filter(isHot).length, b=leads.filter(function(l){return l.kind==='Prospect'&&l.enquired!=='Yes'&&!closed(l);}).length;
     $('#helloSub').textContent=curView==='ins'?'How leads are reaching us, and what they want.':(h?(h===1?'1 organisation is browsing hard without enquiring.':h+' organisations are browsing hard without enquiring.'):b+' organisations have browsed the site without enquiring.');
@@ -1142,11 +1177,11 @@ button{cursor:pointer}
     r.onload=function(){
       var data; try{data=JSON.parse(String(r.result||''));}catch(e){toast('That isn’t a leads file.');return;}
       var rows=Array.isArray(data)?data:(data&&Array.isArray(data.leads)?data.leads:[]);
-      var bundle=!Array.isArray(data)&&data&&(data.ga||data.social||data.linkedin||data.competitors||data.alerts||data.stockists);
+      var bundle=!Array.isArray(data)&&data&&(data.ga||data.social||data.linkedin||data.competitors||data.alerts||data.stockists||data.tenders);
       if(!rows.length&&!bundle){toast('That file has no leads in it.');return;}
       var msg=[];
       (rows.length?lapi('POST',{action:'seed',leads:rows}).then(function(res){if(!res||!res.ok)throw new Error('seed');msg.push(res.added+' leads imported'+(res.skipped?' ('+res.skipped+' already here)':''));}):Promise.resolve())
-      .then(function(){if(!bundle)return;return iapi('POST',{action:'import',social:data.social,linkedin:data.linkedin,competitors:data.competitors,ga:data.ga,alerts:data.alerts,stockists:data.stockists}).then(function(res){if(!res||!res.ok)throw new Error('intel');msg.push(res.alerts+' alerts'+(res.saved.length?', '+res.saved.join(', ')+' figures':'')+(res.stockists?', '+res.stockists+' stockists':''));});})
+      .then(function(){if(!bundle)return;return iapi('POST',{action:'import',social:data.social,linkedin:data.linkedin,competitors:data.competitors,ga:data.ga,alerts:data.alerts,stockists:data.stockists,tenders:data.tenders}).then(function(res){if(!res||!res.ok)throw new Error('intel');msg.push(res.alerts+' alerts'+(res.saved.length?', '+res.saved.join(', ')+' figures':'')+(res.stockists?', '+res.stockists+' stockists':'')+(res.tenders?', '+(res.tenders.added.length+res.tenders.updated.length)+' tenders':''));});})
       .then(function(){toast((msg.join('; ')||'Nothing new')+'.');return Promise.all([loadLeads(),bundle?loadIntel():null]);})
       .catch(function(){toast('The import didn’t work. Try again.');});
     };
@@ -1175,6 +1210,8 @@ button{cursor:pointer}
   function renderIntelAll(){
     var n=openAlerts().length, hi=openAlerts().some(function(a){return /Switch|Competitor/.test(a.type);}), b=$('#alertBadge');
     b.textContent=n; b.classList.toggle('hidden',!n); b.classList.toggle('n--red',hi);
+    var tn=tenderList().filter(tOpen).length, tb=$('#tendBadge'); tb.textContent=tn; tb.classList.toggle('hidden',!tn);
+    if(curView==='tend'&&!tBusy())renderTenders();
     if(curView==='alerts')renderAlerts();
     if(curView==='social')renderSocial();
     if(curView==='ment')renderMentions();
@@ -1184,6 +1221,7 @@ button{cursor:pointer}
     setLeadSub();
   }
   function intelSub(v){
+    if(v==='tend'){var to=tenderList().filter(tOpen),ts=to.filter(function(t){var d=tDays(t);return d!=null&&d<7;}).length;return to.length?to.length+' open tender'+(to.length===1?'':'s')+(ts?', '+ts+' closing within a week.':'.'):'Public contracts and frameworks we could supply.';}
     if(v==='alerts'){var n=openAlerts().length;return n?(n===1?'1 alert needs someone.':n+' alerts need someone.'):'No open alerts. Switch alerts, competitor visits and hot leads land here.';}
     if(v==='social')return 'Facebook, Instagram and LinkedIn, and whether any of it turns into leads.';
     if(v==='ment'){var mm=mentList(),w=mm.filter(function(m){return mentTs(m)>=Date.now()-7*864e5;}).length;return mm.length?(w?w+' new this week. ':'Nothing new this week. ')+'Who is talking about us on Instagram and LinkedIn.':'Who is talking about us on Instagram and LinkedIn.';}
@@ -1223,6 +1261,78 @@ button{cursor:pointer}
       (m.found_by?'<span style="font-size:12px;color:var(--muted)">Found by '+esc(m.found_by)+'</span>':'')+'</div>'+
     '</article>';
   }
+
+  /* ---- tenders ---- */
+  var TCATS=['Travel','Stadiums and events','Defence','Health and care','Education','Public sector and workplace','Food distribution frameworks'];
+  var TSTAT=['New','Reviewing','Bidding','Partnering','Not for us','Closed'];
+  var tview={cat:'',fit:'',status:'open',owner:'',q:''}, tNotesOpen={};
+  function tenderList(){var l=intel.tenders&&intel.tenders.list;return Array.isArray(l)?l:[];}
+  /* whole days to the deadline: 0 is today, negative has passed, null is unknown */
+  function tDays(t){var d=/^\d{4}-\d{2}-\d{2}$/.test(t.deadline||'')?Date.parse(t.deadline+'T12:00:00Z'):NaN;return isNaN(d)?null:Math.round((d-Date.parse(dayStr(Date.now())+'T12:00:00Z'))/864e5);}
+  function tOpen(t){var d=tDays(t);return !/^(Not for us|Closed)$/.test(t.status||'')&&(d==null||d>=0);}
+  /* soonest first, then no date, then passed */
+  function tRank(t){var d=tDays(t);return d==null?1e6:d>=0?d:2e6-d;}
+  function tmatch(t,anyCat){
+    if(!anyCat&&tview.cat&&t.category!==tview.cat)return false;
+    if(tview.fit&&t.fit!==tview.fit)return false;
+    if(tview.status==='open'?!tOpen(t):tview.status&&t.status!==tview.status)return false;
+    if(tview.owner==='mine'&&t.owner!==auth.name)return false;
+    if(tview.owner==='none'&&t.owner)return false;
+    if(tview.owner.indexOf('is:')===0&&t.owner!==tview.owner.slice(3))return false;
+    if(tview.q){var hay=[t.category,t.subcategory,t.buyer,t.title,t.food,t.route,t.value,t.notice_type,t.owner,(t.notes||[]).map(function(n){return n.text;}).join(' ')].join(' ').toLowerCase();if(hay.indexOf(tview.q)<0)return false;}
+    return true;
+  }
+  /* someone is typing a note or choosing from a list: don't redraw under them */
+  function tBusy(){var a=document.activeElement;return !!(a&&a.closest&&a.closest('#tlist')&&(a.tagName==='SELECT'||(a.tagName==='INPUT'&&a.value)));}
+  function renderTenders(){
+    var all=tenderList(), names=state.config.team.map(function(m){return m.name;});
+    all.forEach(function(t){if(t.owner&&names.indexOf(t.owner)<0)names.push(t.owner);});
+    $('#tOwner').innerHTML='<option value="">Everyone’s</option><option value="mine">Mine</option><option value="none">Not assigned</option>'+names.map(function(n){return '<option value="is:'+esc(n)+'">'+esc(n)+'</option>';}).join('');
+    $('#tOwner').value=tview.owner; if($('#tOwner').selectedIndex<0){tview.owner='';$('#tOwner').value='';}
+    var asOf=intel.tenders&&intel.tenders.as_of, asTs=asOf?Date.parse(asOf):NaN;
+    var pool=all.filter(function(t){return tmatch(t,true);}), cats=TCATS.slice();
+    ((intel.tenders&&intel.tenders.categories)||[]).concat(all.map(function(t){return t.category;})).forEach(function(c){if(c&&cats.indexOf(c)<0)cats.push(c);});
+    $('#tChips').innerHTML=[['','All']].concat(cats.map(function(c){return [c,c];})).map(function(c){
+      var n=c[0]?pool.filter(function(t){return t.category===c[0];}).length:pool.length;
+      return '<button class="chip'+(tview.cat===c[0]?' on':'')+'" data-tc="'+esc(c[0])+'" aria-pressed="'+(tview.cat===c[0])+'">'+esc(c[1])+' · '+n+'</button>';
+    }).join('');
+    var list=pool.filter(function(t){return tmatch(t);}).sort(function(a,b){return tRank(a)-tRank(b)||String(a.title).localeCompare(String(b.title));});
+    $('#tSub').textContent=(all.length?list.length+' of '+all.length+' tenders, soonest deadline first.':'')+(isNaN(asTs)?'':' Last checked '+(/T/.test(asOf)?when(asTs):fmtDay(asOf))+'.');
+    $('#tlist').innerHTML=list.length?list.map(trow).join(''):'<div class="empty"><b>'+(all.length?'No matches':'No tenders yet')+'</b>'+(all.length?'Try another filter or clear the search.':'They show up here once the tender check has sent its first list.')+'</div>';
+  }
+  function trow(t){
+    var d=tDays(t), names=state.config.team.map(function(m){return m.name;}), notes=t.notes||[];
+    if(t.owner&&names.indexOf(t.owner)<0)names.push(t.owner);
+    var left=d==null?'':d<0?'Deadline passed':d===0?'Closes today':d===1?'1 day left':d+' days left';
+    var date=d==null?(t.deadline||'No deadline given'):new Date(t.deadline+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    var kv=[['Food',t.food],['Route',t.route],['Value',t.value],['Notice',t.notice_type]].filter(function(x){return x[1];});
+    return '<article class="trow'+(tOpen(t)?'':' done')+'" data-tid="'+esc(t.id)+'">'+
+      '<div class="trow__when'+(d!=null&&d>=0&&d<7?' soon':'')+'"><b>'+esc(date)+'</b>'+(left?'<span>'+left+'</span>':'')+'</div>'+
+      '<div class="trow__main"><div class="trow__cat">'+esc([t.category,t.subcategory].filter(Boolean).join(' · '))+(t.fit?' <span class="pill'+(t.fit==='Strong'?' pill--yes':'')+'">'+esc(t.fit)+' fit</span>':'')+'</div>'+
+        '<h4>'+esc(t.title)+'</h4>'+(t.buyer?'<div class="trow__buyer">'+esc(t.buyer)+'</div>':'')+
+        (kv.length?'<dl>'+kv.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>';}).join('')+'</dl>':'')+
+        '<details'+(tNotesOpen[t.id]?' open':'')+'><summary>Notes · '+notes.length+'</summary>'+notes.map(function(n){return '<div class="trow__note"><b>'+esc(n.by)+'</b> · '+when(n.ts)+'<br>'+esc(n.text)+'</div>';}).join('')+
+          '<form class="anote" data-tnote><input placeholder="Add a note" aria-label="Add a note" required><button class="btn btn--sm" type="submit">Add</button></form></details></div>'+
+      '<div class="trow__act"><select class="sel" data-tk="status" aria-label="Status">'+TSTAT.map(function(s){return '<option'+(s===t.status?' selected':'')+'>'+s+'</option>';}).join('')+'</select>'+
+        '<select class="sel" data-tk="owner" aria-label="Owner"><option value="">Not assigned</option>'+names.map(function(n){return '<option'+(n===t.owner?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select>'+
+        (/^https?:\/\//i.test(t.url||'')?'<a class="btn btn--sm btn--ink" href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">View notice</a>':'')+'</div></article>';
+  }
+  function tpatch(id,changes,msg){
+    return iapi('POST',Object.assign({action:'tender-update',id:id},changes)).then(function(r){
+      if(!r||!r.tender)throw new Error('save');
+      intel.tenders.list=tenderList().map(function(t){return t.id===id?r.tender:t;});
+      if(document.activeElement&&document.activeElement.closest('#tlist'))document.activeElement.blur();
+      renderIntelAll(); toast(msg);
+    }).catch(function(){toast('Couldn’t save. Try again.');if(curView==='tend'&&changes.note==null)renderTenders();});
+  }
+  $('#tChips').addEventListener('click',function(e){var b=e.target.closest('[data-tc]');if(b){tview.cat=b.dataset.tc;renderTenders();}});
+  $('#tq').addEventListener('input',function(){tview.q=this.value.toLowerCase().trim();renderTenders();});
+  $('#tFit').addEventListener('change',function(){tview.fit=this.value;renderTenders();});
+  $('#tStatus').addEventListener('change',function(){tview.status=this.value;renderTenders();});
+  $('#tOwner').addEventListener('change',function(){tview.owner=this.value;renderTenders();});
+  $('#tlist').addEventListener('change',function(e){var k=e.target.dataset.tk,r=e.target.closest('[data-tid]');if(!k||!r)return;var ch={};ch[k]=e.target.value;tpatch(r.dataset.tid,ch,k==='status'?'Status set to '+e.target.value+'.':e.target.value?'Given to '+e.target.value+'.':'Unassigned.');});
+  $('#tlist').addEventListener('submit',function(e){var f=e.target.closest('[data-tnote]');if(!f)return;e.preventDefault();var v=$('input',f).value.trim();if(v)tpatch(f.closest('[data-tid]').dataset.tid,{note:v},'Note added.');});
+  $('#tlist').addEventListener('toggle',function(e){var r=e.target.closest('[data-tid]');if(r)tNotesOpen[r.dataset.tid]=e.target.open;},true);
 
   /* ---- alerts ---- */
   var ATABS=[['open','Open'],['Switch alert','Switch'],['Competitor','Competitors'],['Hot lead','Hot leads'],['Account growth','Account growth'],['Sign-in needed','Sign-in'],['done','Dealt with']];
