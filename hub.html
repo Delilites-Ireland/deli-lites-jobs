@@ -359,6 +359,34 @@ button{cursor:pointer}
 .trow__act .sel{width:100%;height:38px;font-size:13px}
 @media (max-width:820px){.trow{grid-template-columns:1fr;gap:12px;padding:16px}.trow__when{display:flex;gap:10px;align-items:baseline}.trow__when span{margin:0}#vTend .filters .sel{flex:1 1 30%}}
 
+/* posts planner */
+.ptabs{display:flex;gap:6px;margin:0 0 18px}
+.pbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.pbar__act{display:flex;gap:8px;flex-wrap:wrap}
+.ppaste{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 14px}
+.ppaste label,.pform label{display:block;font-size:13px;font-weight:600}
+.ppaste textarea,.pform textarea{display:block;width:100%;border-radius:12px;border:1px solid var(--line);padding:10px 12px;margin-top:6px;outline:none;resize:vertical;font-weight:400;line-height:1.5}
+.ppaste textarea:focus,.pform textarea:focus{border-color:var(--ink)}
+.ppaste p{margin:10px 0;font-size:13.5px;color:var(--muted)}
+.ptext{margin:10px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch}
+.ptext.cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pmore{border:0;background:none;padding:6px 0;font-size:13px;font-weight:600;color:var(--muted);text-decoration:underline}
+.pstat{margin:0 6px 0 0!important;border-color:currentColor;color:var(--c)!important}
+.pchecks{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px}
+.pchecks label{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.pchecks input{margin:3px 0 0;flex:none}
+.pchecks small{color:var(--muted)}
+.pwhy{font-size:12.5px;color:var(--muted);margin:0}
+.pform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#fff;border:1.5px solid var(--ink);border-radius:16px;padding:18px 20px}
+.pform .wide{grid-column:1/-1}
+.pform .inp{margin-top:6px;font-weight:400}
+.pform small{font-weight:400;color:var(--muted)}
+.pform small.over{color:#c0202c;font-weight:700}
+.pform__act{display:flex;flex-wrap:wrap;gap:8px}
+.pform__act .pdel{margin-left:auto;border-color:rgba(239,51,64,.5);color:#c0202c}
+.trow__act .btn:disabled,.ppaste .btn:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:640px){.pform{grid-template-columns:minmax(0,1fr)}}
+
 /* social */
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin:0 0 16px}
 .sgrid--2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
@@ -464,7 +492,7 @@ button{cursor:pointer}
       <div><h2 class="anton" id="hello">Morning</h2><p id="helloSub">Here’s what’s come in from the website.</p></div>
     </div>
 
-    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span><span class="n n--red hidden" id="dueBadge" title="Follow-ups due">0</span></button><button data-v="tend">Tenders <span class="n hidden" id="tendBadge" title="Open tenders">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social</button><button data-v="ment">Mentions <span class="n hidden" id="mentBadge" title="New in the last 7 days">0</span></button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
+    <nav class="views" id="views" aria-label="Sections"><button data-v="enq" class="on">Enquiries</button><button data-v="leads">Leads <span class="n hidden" id="hotBadge" title="Hot this week">0</span><span class="n n--red hidden" id="dueBadge" title="Follow-ups due">0</span></button><button data-v="tend">Tenders <span class="n hidden" id="tendBadge" title="Open tenders">0</span></button><button data-v="alerts">Alerts <span class="n hidden" id="alertBadge" title="Open alerts">0</span></button><button data-v="social">Social <span class="n hidden" id="postBadge" title="Posts to sort in the next 7 days">0</span></button><button data-v="ment">Mentions <span class="n hidden" id="mentBadge" title="New in the last 7 days">0</span></button><button data-v="comp">Competitors</button><button data-v="ins">Insights</button><button data-v="report">Weekly report</button></nav>
 
     <section id="vEnq">
     <div class="stats" id="stats"></div>
@@ -567,6 +595,20 @@ button{cursor:pointer}
 
     <!-- SOCIAL -->
     <section id="vSocial" class="hidden">
+      <div class="ptabs" id="pTabs"><button class="chip" data-pt="posts">Posts planner</button><button class="chip" data-pt="figures">Figures</button></div>
+      <div id="sPlan">
+        <div class="pbar"><div class="chips" id="pChips"></div><div class="pbar__act"><button class="btn btn--sm" id="pNew">Add a post</button><button class="btn btn--sm" id="pPasteBtn" aria-expanded="false">Paste a month’s posts</button></div></div>
+        <div class="ppaste hidden" id="pPaste">
+          <label>Open the month’s posts document, select all of it, copy, and paste it here
+          <textarea id="pRaw" rows="7"></textarea></label>
+          <p id="pFound" role="status">Posts already in the planner are left as they are.</p>
+          <div class="pbar__act"><button class="btn btn--sm btn--ink" id="pImport" disabled>Add posts</button><button class="btn btn--sm" id="pPasteX">Cancel</button></div>
+        </div>
+        <datalist id="pMarkets"><option>Cafés</option><option>Retail</option><option>Private label</option><option>Travel</option><option>Micro markets</option><option>All buyers</option></datalist>
+        <div class="tlist" id="plist"></div>
+        <p class="inote" style="font-size:12.5px;color:var(--muted)">The Hub doesn’t post to LinkedIn. Copy an approved post, then use the clock icon in LinkedIn to schedule it. You need to be an admin of our LinkedIn page.</p>
+      </div>
+      <div id="sFig">
       <div id="sEmpty"></div>
       <div id="sBanner"></div>
       <div class="lstats stats" id="sstats"></div>
@@ -586,6 +628,7 @@ button{cursor:pointer}
       <div class="sgrid">
         <div class="ibox"><h3 class="anton">Where followers are</h3><div id="sTowns"></div></div>
         <div class="ibox"><h3 class="anton">Against similar businesses</h3><div class="tscroll"><table class="tbl" id="sBench"></table></div><p class="inote" id="sBenchNote"></p></div>
+      </div>
       </div>
     </section>
 
@@ -1316,7 +1359,8 @@ button{cursor:pointer}
     var tn=tenderList().filter(tOpen).length, tb=$('#tendBadge'); tb.textContent=tn; tb.classList.toggle('hidden',!tn);
     if(curView==='tend'&&!tBusy())renderTenders();
     if(curView==='alerts')renderAlerts();
-    if(curView==='social')renderSocial();
+    postBadge();
+    if(curView==='social'){renderSocial();postTabs();if(!pEdit)renderPosts();}
     if(curView==='ment')renderMentions();
     var mw=mentList().filter(function(m){return mentTs(m)>=Date.now()-7*864e5;}).length, mb=$('#mentBadge'); if(mb){mb.textContent=mw;mb.classList.toggle('hidden',!mw);}
     if(curView==='comp')renderComp();
@@ -1326,6 +1370,7 @@ button{cursor:pointer}
   function intelSub(v){
     if(v==='tend'){var to=tenderList().filter(tOpen),ts=to.filter(function(t){var d=tDays(t);return d!=null&&d<7;}).length;return to.length?to.length+' open tender'+(to.length===1?'':'s')+(ts?', '+ts+' closing within a week.':'.'):'Public contracts and frameworks we could supply.';}
     if(v==='alerts'){var n=openAlerts().length;return n?(n===1?'1 alert needs someone.':n+' alerts need someone.'):'No open alerts. Switch alerts, competitor visits and hot leads land here.';}
+    if(v==='social'&&pTab()==='posts'){var pn=postList().filter(pDue).length;return pn?pn+(pn===1?' post needs':' posts need')+' sorting in the next 7 days.':'Plan, approve and track our LinkedIn posts.';}
     if(v==='social')return 'Facebook, Instagram and LinkedIn, and whether any of it turns into leads.';
     if(v==='ment'){var mm=mentList(),w=mm.filter(function(m){return mentTs(m)>=Date.now()-7*864e5;}).length;return mm.length?(w?w+' new this week. ':'Nothing new this week. ')+'Who is talking about us on Instagram and LinkedIn.':'Who is talking about us on Instagram and LinkedIn.';}
     if(v==='comp')return 'Who we compete with, who they supply, and when they look at us.';
@@ -1521,6 +1566,226 @@ button{cursor:pointer}
     });
     svg.addEventListener('pointerleave',function(){tip.classList.add('hidden');hair.setAttribute('stroke-opacity','0');});
   }
+
+  /* ---- posts planner ---- */
+  var LIPAGE='https://www.linkedin.com/company/18941641/admin/', PMAX=3000;
+  var PCOL={Draft:'#6b665f',Approved:'#2f6f9e',Scheduled:'#a85a08',Posted:'#4d7418'};
+  var pview={tab:'',s:'todo'}, pEdit='', pEditRev=0, pOpen={}, pFound=[];
+  function postList(){return (Array.isArray(intel.posts)?intel.posts:[]).slice().sort(function(a,b){var x=(a.date||'9')+a.id,y=(b.date||'9')+b.id;return x<y?-1:x>y?1:0;});}
+  function pTab(){return pview.tab||(postList().some(function(p){return p.status!=='Posted';})||!intel.social?'posts':'figures');}
+  /* needs someone: it goes out within a week and isn't scheduled yet, or its day has passed */
+  function pDue(p){if(!p.date||p.status==='Posted')return false;var n=dayGap(p.date);return p.status==='Scheduled'?n<0:n<=7;}
+  function postBadge(){var n=postList().filter(pDue).length,b=$('#postBadge');b.textContent=n;b.classList.toggle('hidden',!n);}
+  function postTabs(){
+    var t=pTab();
+    $$('#pTabs button').forEach(function(b){b.classList.toggle('on',b.dataset.pt===t);b.setAttribute('aria-pressed',b.dataset.pt===t);});
+    $('#sPlan').classList.toggle('hidden',t!=='posts');$('#sFig').classList.toggle('hidden',t==='posts');
+  }
+  function pmatch(p,s){return s==='todo'?p.status!=='Posted':p.status===s;}
+  function pDate(d){return d?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}):'No date';}
+  function pLines(p){return (p.checks||[]).map(function(c){return c.text;}).join('\n');}
+  function renderPosts(){
+    var all=postList(), list=all.filter(function(p){return pmatch(p,pview.s)||p.id===pEdit;});
+    $('#pChips').innerHTML=[['todo','To do'],['Draft','Draft'],['Approved','Approved'],['Scheduled','Scheduled'],['Posted','Posted']].map(function(c){
+      return '<button class="chip'+(pview.s===c[0]?' on':'')+'" data-ps="'+c[0]+'" aria-pressed="'+(pview.s===c[0])+'">'+c[1]+' · '+all.filter(function(p){return pmatch(p,c[0]);}).length+'</button>';}).join('');
+    $('#plist').innerHTML=(pEdit==='new'?pform({}):'')+list.map(function(p){return p.id===pEdit?pform(p):pcard(p);}).join('')+
+      (list.length||pEdit==='new'?'':'<div class="empty"><b>'+(all.length?'Nothing here':'No posts yet')+'</b>'+(all.length?'Try another status.':'Paste a month’s posts to fill the planner, or add one yourself.')+'</div>');
+    if($('#pText'))pCount();
+  }
+  function pbtn(label,attr,ink){return '<button class="btn btn--sm'+(ink?' btn--ink':'')+'" '+attr+'>'+label+'</button>';}
+  function pcard(p){
+    var gap=p.date?dayGap(p.date):null, checks=p.checks||[], open=checks.filter(function(c){return !c.done;}).length, more=!!pOpen[p.id];
+    var note=gap==null||p.status==='Posted'?'':gap<0?(p.status==='Scheduled'?'Check it went out':'Missed its day'):gap===0?'Today':gap===1?'Tomorrow':'In '+gap+' days';
+    var act=p.status==='Draft'?(open?pbtn('Approve','disabled',1)+'<p class="pwhy">'+(open===1?'1 thing':open+' things')+' to confirm first</p>':pbtn('Approve','data-pgo="Approved"',1)):
+      p.status==='Approved'?pbtn('Copy post','data-pcopy',1)+'<a class="btn btn--sm" href="'+LIPAGE+'" target="_blank" rel="noopener noreferrer">Open LinkedIn</a>'+pbtn('Mark scheduled','data-pgo="Scheduled"'):
+      p.status==='Scheduled'?pbtn('Mark posted','data-pgo="Posted"',1)+pbtn('Copy post','data-pcopy'):pbtn('Not posted yet','data-pgo="Scheduled"');
+    if(p.status!=='Posted')act+=pbtn('Edit','data-pedit');
+    if(p.status==='Approved'||p.status==='Scheduled')act+='<button class="pmore" data-pgo="Draft">Back to draft</button>';
+    return '<article class="trow'+(p.status==='Posted'?' done':'')+'" data-pid="'+esc(p.id)+'">'+
+      '<div class="trow__when'+(pDue(p)?' soon':'')+'"><b>'+esc(pDate(p.date))+'</b>'+(note?'<span>'+note+'</span>':'')+'</div>'+
+      '<div class="trow__main"><div class="trow__cat"><span class="pill pstat" style="--c:'+(PCOL[p.status]||'#6b665f')+'">'+esc(p.status)+'</span>'+esc(p.market)+'</div>'+
+        '<h4>'+esc(p.topic||'Untitled post')+'</h4>'+
+        '<div class="ptext'+(more?'':' cut')+'">'+esc(p.text)+'</div><button class="pmore" data-pmore aria-expanded="'+more+'">'+(more?'Show less':'Show whole post')+'</button>'+
+        (p.picture?'<dl style="margin-top:4px"><div><dt>Picture</dt><dd>'+esc(p.picture)+'</dd></div></dl>':'')+
+        (checks.length?'<ul class="pchecks">'+checks.map(function(c,i){return '<li><label><input type="checkbox" data-pc="'+i+'"'+(c.done?' checked':'')+(p.status==='Posted'?' disabled':'')+'><span>'+esc(c.text)+(c.done&&c.by?' <small>'+esc(c.by)+', '+when(c.ts)+'</small>':'')+'</span></label></li>';}).join('')+'</ul>':'')+
+        (more?'<div class="pchecks">'+(p.history||[]).slice().reverse().map(function(h){return '<div><small>'+when(h.ts)+' · '+esc(h.text)+'</small></div>';}).join('')+'</div>':'')+'</div>'+
+      '<div class="trow__act">'+act+'</div></article>';
+  }
+  function pform(p){
+    var live=p.status==='Approved'||p.status==='Scheduled';
+    return '<form class="pform" id="pForm"><label>Date<input class="inp" type="date" id="pDateIn" value="'+esc(p.date||'')+'"></label>'+
+      '<label>Market<input class="inp" id="pMarket" list="pMarkets" maxlength="80" value="'+esc(p.market||'')+'"></label>'+
+      '<label class="wide">Topic<input class="inp" id="pTopic" maxlength="160" value="'+esc(p.topic||'')+'"></label>'+
+      '<label class="wide">Post <small id="pCount"></small><textarea id="pText" rows="12">\n'+esc(p.text||'')+'</textarea></label>'+
+      '<label class="wide">Picture idea<input class="inp" id="pPic" maxlength="300" value="'+esc(p.picture||'')+'"></label>'+
+      '<label class="wide">Things to confirm before it goes out <small>(one per line)</small><textarea id="pChecks" rows="3">\n'+esc(pLines(p))+'</textarea></label>'+
+      (live?'<p class="pwhy wide">Changing the wording sends it back to draft, so it needs approving again.'+(p.status==='Scheduled'?' Change it in LinkedIn too.':'')+'</p>':'')+
+      '<div class="wide pform__act"><button class="btn btn--sm btn--ink" type="submit">Save</button><button class="btn btn--sm" type="button" id="pCancel">Cancel</button>'+(p.id?'<button class="btn btn--sm pdel" type="button" id="pDel">Delete</button>':'')+'</div></form>';
+  }
+  function pCount(){var n=$('#pText').value.trim().length,c=$('#pCount');c.textContent=n.toLocaleString('en-GB')+' of 3,000 characters';c.classList.toggle('over',n>PMAX);}
+  function pGet(id){return postList().find(function(p){return p.id===id;});}
+  function pPut(id,p){intel.posts=postList().filter(function(x){return x.id!==id;}).concat(p?[p]:[]);}
+  function pFind(id){return $$('#plist [data-pid]').find(function(x){return x.dataset.pid===id;});}
+  function pSend(body,msg){
+    return iapi('POST',body).then(function(r){
+      if(r&&r.gone)pPut(body.id,null);
+      if(r&&r.post)pPut(body.id,r.post);
+      if(!r||r.error){toast(r&&r.error||'Couldn’t save. Try again.');return r||{error:'save'};}
+      if(msg)toast(msg);
+      return r;
+    },function(){toast('Couldn’t save. Check your connection and try again.');return {error:'net'};});
+  }
+  /* Redraws the list, or only the one card while another post is open for editing. */
+  function pDone(id){
+    var p=id&&pGet(id),c=id&&pFind(id),f;
+    if(!pEdit)renderPosts();
+    else if(c&&p)c.outerHTML=pcard(p);
+    else if(c)c.remove();
+    postBadge();setLeadSub();
+    c=id&&pFind(id);f=c&&$('.trow__act .btn:not([disabled])',c);if(f)f.focus({preventScroll:true});
+  }
+  function pStart(id){pEdit=id;pEditRev=id==='new'?0:pGet(id).rev;renderPosts();$('#pForm').scrollIntoView({block:'nearest'});$(id==='new'?'#pDateIn':'#pText').focus({preventScroll:true});}
+  function pLeave(){
+    if(!pEdit)return true;
+    var p=pEdit==='new'?{}:pGet(pEdit)||{}, was=[p.date||'',p.market||'',p.topic||'',p.text||'',p.picture||'',pLines(p)];
+    var dirty=$('#pForm')&&['#pDateIn','#pMarket','#pTopic','#pText','#pPic','#pChecks'].some(function(k,i){return $(k).value.trim()!==was[i];});
+    if(dirty&&!confirm('Leave without saving your changes?'))return false;
+    pEdit='';return true;
+  }
+  $('#pTabs').addEventListener('click',function(e){var b=e.target.closest('[data-pt]');if(b){pview.tab=b.dataset.pt;postTabs();setLeadSub();}});
+  $('#pChips').addEventListener('click',function(e){var b=e.target.closest('[data-ps]');if(b&&pLeave()){pview.s=b.dataset.ps;renderPosts();}});
+  $('#pNew').onclick=function(){if(pLeave())pStart('new');};
+  $('#plist').addEventListener('input',function(e){if(e.target.id==='pText')pCount();});
+  $('#plist').addEventListener('change',function(e){
+    var i=e.target.dataset.pc,c=e.target.closest('[data-pid]');if(i==null||!c)return;
+    var p=pGet(c.dataset.pid),on=e.target.checked;e.target.disabled=true;
+    pSend({action:'post-update',id:p.id,rev:p.rev,check:+i,done:on},on?'Confirmed.':'Unticked.').then(function(){pDone(p.id);});
+  });
+  $('#plist').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='pCancel'){if(pLeave())renderPosts();return;}
+    if(b.id==='pDel'){
+      if(!confirm('Delete this post from the planner? This can’t be undone.'))return;
+      var did=pEdit;
+      pSend({action:'post-delete',id:did,rev:pEditRev},'Post deleted.').then(function(r){
+        if(r.error&&!r.gone){if(r.post)pEditRev=r.post.rev;return;}
+        pPut(did,null);pEdit='';pDone();
+      });
+      return;
+    }
+    var c=b.closest('[data-pid]'),p=c&&pGet(c.dataset.pid);if(!p)return;
+    if('pmore' in b.dataset){pOpen[p.id]=!pOpen[p.id];c.outerHTML=pcard(p);c=pFind(p.id);$('[data-pmore]',c).focus({preventScroll:true});}
+    else if('pedit' in b.dataset){if(pLeave())pStart(p.id);}
+    else if('pcopy' in b.dataset){
+      (navigator.clipboard?navigator.clipboard.writeText(p.text):Promise.reject()).then(function(){toast('Post copied.');},function(){pOpen[p.id]=true;c.outerHTML=pcard(p);toast('Couldn’t copy. Select the post and copy it instead.');});
+    }
+    else if(b.dataset.pgo){var to=b.dataset.pgo;b.disabled=true;pSend({action:'post-update',id:p.id,rev:p.rev,status:to},to==='Draft'?'Back to draft.':'Marked '+to.toLowerCase()+'.').then(function(){pDone(p.id);});}
+  });
+  $('#plist').addEventListener('submit',function(e){
+    e.preventDefault();
+    var id=pEdit, btn=$('[type=submit]',e.target), f={date:$('#pDateIn').value,market:$('#pMarket').value.trim(),topic:$('#pTopic').value.trim(),text:$('#pText').value.trim(),picture:$('#pPic').value.trim(),checks:$('#pChecks').value.split('\n')};
+    if(!f.text){toast('A post needs some words.');$('#pText').focus();return;}
+    btn.disabled=true;
+    if(id==='new'){
+      pSend({action:'posts-add',posts:[f]}).then(function(r){
+        btn.disabled=false;if(r.error)return;
+        if(!r.added.length){toast('There’s already a post with that date and topic.');return;}
+        var p=r.added[0];pPut(p.id,p);pEdit='';pview.s='todo';toast('Post added.');pDone(p.id);
+      });
+      return;
+    }
+    pSend({action:'post-update',id:id,rev:pEditRev,fields:f},'Post saved.').then(function(r){
+      btn.disabled=false;
+      if(r.gone){pEdit='';pDone();return;}
+      if(r.error){   /* someone else got there first: keep what was typed, and say so */
+        if(r.post&&r.post.rev!==pEditRev){pEditRev=r.post.rev;toast('Someone else changed this post. Save again to replace their version, or cancel to see it.');}
+        return;
+      }
+      pEdit='';pDone(id);
+    });
+  });
+
+  /* Reads a month's posts from the pasted document: the schedule table, the things to confirm, and each numbered post. */
+  function pastedText(html){
+    var walk=function(n){
+      if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');
+      if(n.nodeType!==1||/^(STYLE|SCRIPT|HEAD)$/.test(n.tagName))return '';
+      var kids=function(){return [].map.call(n.childNodes,walk).join('');}, t=n.tagName;
+      if(t==='BR')return '\n';
+      if(t==='TR')return '\n'+[].map.call(n.children,function(c){return walk(c).replace(/\s+/g,' ').trim();}).join('\t');
+      if(t==='LI')return '\n• '+kids().replace(/\s*\n\s*/g,' ').trim();
+      if(/^(P|DIV|H[1-6]|UL|OL|TABLE|SECTION|ARTICLE)$/.test(t))return '\n\n'+kids()+'\n\n';
+      return kids();
+    };
+    return walk(new DOMParser().parseFromString(html,'text/html').body).replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  /* "Tue 5 Jan" has no year, so take the nearest one where that date is a Tuesday. */
+  function postYear(s){
+    var m=/^(\w{3})\w* (\d{1,2}) (\w{3})\w*(?: (\d{4}))?/.exec(s), mo=m?'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[3].toLowerCase())/3:-1;
+    if(mo<0||mo%1)return '';
+    var y0=new Date().getFullYear(), best='';
+    (m[4]?[+m[4]]:[y0,y0+1,y0-1]).some(function(y){
+      var d=new Date(Date.UTC(y,mo,+m[2],12));
+      if(d.getUTCDate()!==+m[2]||['sun','mon','tue','wed','thu','fri','sat'][d.getUTCDay()]!==m[1].toLowerCase())return false;
+      best=d.toISOString().slice(0,10);return true;
+    });
+    return best;
+  }
+  function parsePosts(raw){
+    var txt=String(raw||'').replace(/\r/g,'').replace(/\u00a0/g,' '), S='\\s*[|\\t\\n]\\s*', C='([^|\\t\\n]+)', sched={}, checks={}, out=[], cur=null, m;
+    var row=new RegExp('(?:^|[\\n|\\t])[ ]*(\\d{1,2})'+S+'((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]* \\d{1,2} [A-Z][a-z]+(?: \\d{4})?)'+S+C+S+C+S+C,'g');
+    while((m=row.exec(txt)))if(!sched[+m[1]])sched[+m[1]]={date:postYear(m[2]),market:m[3].trim(),picture:m[5].trim()};
+    var tidy=function(l){return l.replace(/\\([\\#_*.\-&~\[\]()!>+])/g,'$1').replace(/&amp;/g,'&').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'$1').replace(/<(https?:[^>]+)>/g,'$1').replace(/\*\*(.+?)\*\*/g,'$1').replace(/^\s*[-*•]\s+/,'• ').replace(/^\s*[_*](.+)[_*]\s*$/,'$1').trim();};
+    var shut=function(){
+      if(cur&&(cur.link||cur.tags)){
+        var t=cur.lines.join('\n').replace(/\n{3,}/g,'\n\n').trim(), s=sched[cur.n]||{}, k=/utm_campaign=([\w-]+)/.exec(t);
+        out.push({n:cur.n,id:k?k[1]:'',date:s.date||'',market:s.market||cur.market,topic:cur.topic,picture:s.picture||'',text:t,hold:cur.hold});
+      }
+      cur=null;
+    };
+    txt.split('\n').forEach(function(line){
+      var l=tidy(line), h=/^(?:#{1,6}\s*)?(\d{1,2})[.)]\s+(.{2,60}?):\s+(.+)$/.exec(l), c;
+      if(h){shut();cur={n:+h[1],market:h[2].trim(),topic:h[3].trim().replace(/^./,function(x){return x.toUpperCase();}),lines:[]};return;}
+      if(!cur){
+        c=/\(posts?\s+([\d,&\sand]+)\)/i.exec(l);
+        if(c)(c[1].match(/\d+/g)||[]).forEach(function(n){(checks[+n]=checks[+n]||[]).push(l.replace(c[0],'').replace(/^(?:•\s*)?(?:\[[ x]?\]\s*|[☐☑□]\s*)?/i,'').replace(/\s+([.,])/g,'$1').trim());});
+        return;
+      }
+      if(!l){cur.lines.push('');return;}
+      if(/^#[^\s#]+(\s+#[^\s#]+)*$/.test(l)){cur.lines.push(l);cur.tags=true;shut();return;}
+      if(cur.link||/^#{1,6}\s/.test(l)){shut();return;}
+      if(!cur.lines.some(Boolean)&&/^hold\b/i.test(l)){cur.hold=l;return;}
+      if(/^https?:\/\/\S+$/.test(l))cur.link=true;
+      cur.lines.push(l);
+    });
+    shut();
+    return out.map(function(p){var c=checks[p.n]||[];p.checks=c.length?c:p.hold?[p.hold]:[];return p;});
+  }
+  function pReadPaste(){
+    var some=$('#pRaw').value.trim(), many=function(n,one,more){return n+' '+(n===1?one:more);};
+    pFound=parsePosts(some);
+    var n=pFound.length, have=pFound.filter(function(p){return p.id&&pGet(p.id);}).length, noDate=pFound.filter(function(p){return !p.date;}).length, chk=pFound.filter(function(p){return p.checks.length;}).length;
+    var ds=pFound.map(function(p){return p.date;}).filter(Boolean).sort();
+    $('#pFound').textContent=!some?'Posts already in the planner are left as they are.':!n?'No posts found. Copy the whole document, including the schedule and the numbered posts.':
+      many(n,'post','posts')+' found'+(ds.length?', '+pDate(ds[0])+' to '+pDate(ds[ds.length-1]):'')+'.'+(chk?' '+many(chk,'has','have')+' something to confirm.':'')+(noDate?' '+many(noDate,'has','have')+' no date.':'')+(have?' '+many(have,'is','are')+' already in the planner and won’t change.':'');
+    $('#pImport').disabled=!(n-have);$('#pImport').textContent=n-have>0?'Add '+many(n-have,'post','posts'):'Add posts';
+  }
+  function pasteBox(on){$('#pPaste').classList.toggle('hidden',!on);$('#pPasteBtn').setAttribute('aria-expanded',!!on);$('#pRaw').value='';pReadPaste();if(on)$('#pRaw').focus();}
+  $('#pPasteBtn').onclick=function(){pasteBox($('#pPaste').classList.contains('hidden'));};
+  $('#pPasteX').onclick=function(){pasteBox(false);};
+  $('#pRaw').addEventListener('input',pReadPaste);
+  $('#pRaw').addEventListener('paste',function(e){
+    var h=e.clipboardData&&e.clipboardData.getData('text/html');if(!h||!/<(li|tr|h[1-6])\b/i.test(h))return;   /* keep bullets and the table */
+    e.preventDefault();this.setRangeText(pastedText(h),this.selectionStart,this.selectionEnd,'end');pReadPaste();
+  });
+  $('#pImport').onclick=function(){
+    var b=this;if(!pLeave())return;b.disabled=true;
+    pSend({action:'posts-add',posts:pFound}).then(function(r){
+      if(r.error){b.disabled=false;return;}
+      r.added.forEach(function(p){pPut(p.id,p);});pasteBox(false);pview.s='todo';pDone();
+      toast(r.added.length+(r.added.length===1?' post':' posts')+' added as drafts.');
+    });
+  };
 
   /* ---- social ---- */
   function socialDays(n){
