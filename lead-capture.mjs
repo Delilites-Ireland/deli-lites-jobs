@@ -1,6 +1,6 @@
 /* Receives identified website visitors from the hourly "Deli Lites lead capture" task.
    Secured with a shared secret (CAPTURE_SECRET env var, sent as the x-capture-key header).
-   Never overwrites the team's fields: status, owner, priority, notes, kind. */
+   Never overwrites the team's fields: org, org_confirmed, status, owner, priority, notes, kind. */
 import { getStore } from "@netlify/blobs";
 
 const leadsStore = () => getStore({ name: "leads", consistency: "strong" });
