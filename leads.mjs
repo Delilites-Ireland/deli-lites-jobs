@@ -21,6 +21,18 @@ function clean(v, max = 4000) {
 }
 function num(v) { if (v === null || v === undefined || v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; }
 
+/* Sales channel. Until someone sets one, it follows the sector: "Travel: airlines" is Travel. */
+const CHANNELS = ["Travel", "Stadiums and events", "Retail and convenience", "Foodservice", "Private label"];
+function channelFor(sector) {
+  const s = clean(sector, 120).toLowerCase().replace(/&/g, "and");
+  if (/^travel\b/.test(s)) return "Travel";
+  if (/^stadiums?\b/.test(s)) return "Stadiums and events";
+  if (/^retail\b/.test(s)) return "Retail and convenience";
+  if (/^(foodservice|caf[eé]s? and foodservice)/.test(s)) return "Foodservice";
+  if (/^private label\b/.test(s)) return "Private label";
+  return "";
+}
+
 function authorised(req) {
   const pw = process.env.HUB_PASSWORD;
   const given = req.headers.get("x-hub-key") || "";
@@ -92,6 +104,7 @@ function shape(lead, links, now) {
   const lastSeen = last ? new Date(last).toISOString().slice(0, 10) : "";
   return {
     ...lead,
+    channel: typeof lead.channel === "string" ? lead.channel : channelFor(lead.sector),
     enquired: enquired ? "Yes" : "No",
     last_seen: lastSeen > (lead.last_seen || "") ? lastSeen : lead.last_seen,
     hot: hotScore(lead, now),
@@ -134,6 +147,8 @@ function seedLead(r, now) {
     first_seen: clean(r.first_seen, 10), last_seen: clean(r.last_seen, 10),
     pages: clean(r.pages, 600), visits: Math.max(0, Math.round(num(r.visits) || 0)),
     network: clean(r.network, 200), recent: [],
+    ...(CHANNELS.includes(r.channel) ? { channel: r.channel } : {}),
+    ...(r.target === true ? { target: true } : {}),
     history: [{ ts: now, text: "Moved into the Enquiry Hub" }]
   };
 }
@@ -179,6 +194,11 @@ export default async (req) => {
     }
     if (b.kind && KINDS.includes(b.kind) && b.kind !== lead.kind) {
       lead.kind = b.kind; lead.history.push({ ts: now, text: `${who} marked it as ${b.kind}` });
+    }
+    if (typeof b.channel === "string" && (b.channel === "" || CHANNELS.includes(b.channel))) {
+      const was = typeof lead.channel === "string" ? lead.channel : channelFor(lead.sector);
+      if (b.channel !== was) lead.history.push({ ts: now, text: b.channel ? `${who} set the channel to ${b.channel}` : `${who} cleared the channel` });
+      lead.channel = b.channel;
     }
     if (b.note) lead.notes.push({ ts: now, by: who, text: clean(b.note, 2000) });
     lead.team_updated = now;
