@@ -387,6 +387,24 @@ button{cursor:pointer}
 .trow__act .btn:disabled,.ppaste .btn:disabled{opacity:.4;cursor:not-allowed}
 @media (max-width:640px){.pform{grid-template-columns:minmax(0,1fr)}}
 
+/* posts calendar */
+.pcal__nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pcal__nav h3{margin:0 8px 0 0;font-size:20px;min-width:170px}
+.pcal__key{display:flex;flex-wrap:wrap;gap:14px;margin-left:auto;font-size:12.5px;color:var(--muted)}
+.pcal__key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.pcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pcal__dow{background:#fff;padding:8px 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.pday{background:#fff;min-height:104px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pday.out{background:#f8f7f3}
+.pday__n{font-size:12.5px;font-weight:600;color:var(--muted)}
+.pday__n span{display:none}
+.pday.now .pday__n{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.pev{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:#fff;padding:6px 8px;font-size:12.5px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.pev:hover,.pev:focus-visible{border-color:var(--c)}
+.pev b{display:block;font-weight:600}
+.pev small{color:var(--c);font-size:11.5px;font-weight:600}
+@media (max-width:820px){.pcal{grid-template-columns:minmax(0,1fr)}.pcal__dow,.pday.out,.pday.none{display:none}.pday{min-height:0;padding:12px}.pday__n span{display:inline}.pcal__key{margin-left:0;width:100%}.pcal__nav h3{width:100%}}
+
 /* social */
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin:0 0 16px}
 .sgrid--2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
@@ -595,7 +613,7 @@ button{cursor:pointer}
 
     <!-- SOCIAL -->
     <section id="vSocial" class="hidden">
-      <div class="ptabs" id="pTabs"><button class="chip" data-pt="posts">Posts planner</button><button class="chip" data-pt="figures">Figures</button></div>
+      <div class="ptabs" id="pTabs"><button class="chip" data-pt="posts">Posts planner</button><button class="chip" data-pt="calendar">Calendar</button><button class="chip" data-pt="figures">Figures</button></div>
       <div id="sPlan">
         <div class="pbar"><div class="chips" id="pChips"></div><div class="pbar__act"><button class="btn btn--sm" id="pNew">Add a post</button><button class="btn btn--sm" id="pPasteBtn" aria-expanded="false">Paste a month’s posts</button></div></div>
         <div class="ppaste hidden" id="pPaste">
@@ -607,6 +625,11 @@ button{cursor:pointer}
         <datalist id="pMarkets"><option>Cafés</option><option>Retail</option><option>Private label</option><option>Travel</option><option>Micro markets</option><option>All buyers</option></datalist>
         <div class="tlist" id="plist"></div>
         <p class="inote" style="font-size:12.5px;color:var(--muted)">The Hub doesn’t post to LinkedIn. Copy an approved post, then use the clock icon in LinkedIn to schedule it. You need to be an admin of our LinkedIn page.</p>
+      </div>
+      <div id="sCal" class="hidden">
+        <div class="pcal__nav"><h3 id="calName" aria-live="polite"></h3><button class="btn btn--sm" data-cal="-1" aria-label="Previous month">‹</button><button class="btn btn--sm" data-cal="0">Today</button><button class="btn btn--sm" data-cal="1" aria-label="Next month">›</button><div class="pcal__key" id="calKey"></div></div>
+        <div id="calBox"></div>
+        <p class="inote" id="calNote" style="font-size:12.5px;color:var(--muted)"></p>
       </div>
       <div id="sFig">
       <div id="sEmpty"></div>
@@ -1370,7 +1393,7 @@ button{cursor:pointer}
   function intelSub(v){
     if(v==='tend'){var to=tenderList().filter(tOpen),ts=to.filter(function(t){var d=tDays(t);return d!=null&&d<7;}).length;return to.length?to.length+' open tender'+(to.length===1?'':'s')+(ts?', '+ts+' closing within a week.':'.'):'Public contracts and frameworks we could supply.';}
     if(v==='alerts'){var n=openAlerts().length;return n?(n===1?'1 alert needs someone.':n+' alerts need someone.'):'No open alerts. Switch alerts, competitor visits and hot leads land here.';}
-    if(v==='social'&&pTab()==='posts'){var pn=postList().filter(pDue).length;return pn?pn+(pn===1?' post needs':' posts need')+' sorting in the next 7 days.':'Plan, approve and track our LinkedIn posts.';}
+    if(v==='social'&&pTab()!=='figures'){var pn=postList().filter(pDue).length;return pn?pn+(pn===1?' post needs':' posts need')+' sorting in the next 7 days.':'Plan, approve and track our LinkedIn posts.';}
     if(v==='social')return 'Facebook, Instagram and LinkedIn, and whether any of it turns into leads.';
     if(v==='ment'){var mm=mentList(),w=mm.filter(function(m){return mentTs(m)>=Date.now()-7*864e5;}).length;return mm.length?(w?w+' new this week. ':'Nothing new this week. ')+'Who is talking about us on Instagram and LinkedIn.':'Who is talking about us on Instagram and LinkedIn.';}
     if(v==='comp')return 'Who we compete with, who they supply, and when they look at us.';
@@ -1579,8 +1602,43 @@ button{cursor:pointer}
   function postTabs(){
     var t=pTab();
     $$('#pTabs button').forEach(function(b){b.classList.toggle('on',b.dataset.pt===t);b.setAttribute('aria-pressed',b.dataset.pt===t);});
-    $('#sPlan').classList.toggle('hidden',t!=='posts');$('#sFig').classList.toggle('hidden',t==='posts');
+    $('#sPlan').classList.toggle('hidden',t!=='posts');$('#sCal').classList.toggle('hidden',t!=='calendar');$('#sFig').classList.toggle('hidden',t!=='figures');
+    if(t==='calendar')renderCal();
   }
+  /* ---- posts calendar ---- */
+  var calM='', calHtml='';
+  /* opens on the month of the next post still to go out */
+  function calStart(){var t=localDay(0),n=postList().find(function(p){return p.date>=t&&p.status!=='Posted';});return (n?n.date:t).slice(0,7);}
+  function calState(p){return p.status!=='Posted'&&p.date<localDay(0)?(p.status==='Scheduled'?'Check it went out':p.status+', missed its day'):p.status;}
+  function renderCal(){
+    var cur=calM||calStart(), y=+cur.slice(0,4), m=+cur.slice(5), days=new Date(Date.UTC(y,m,0)).getUTCDate(), lead=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7, today=localDay(0), all=postList(), n=0, h='', d;
+    for(d=0;d<lead;d++)h+='<div class="pday out"></div>';
+    for(d=1;d<=days;d++){
+      var iso=cur+'-'+('0'+d).slice(-2), list=all.filter(function(p){return p.date===iso;});n+=list.length;
+      h+='<div class="pday'+(list.length?'':' none')+(iso===today?' now':'')+'"><div class="pday__n"><span>'+esc(pDate(iso).split(' ')[0])+' </span>'+d+(iso===today?' · Today':'')+'</div>'+
+        list.map(function(p){return '<button class="pev" data-pev="'+esc(p.id)+'" style="--c:'+(PCOL[p.status]||'#6b665f')+'"><b>'+esc(p.topic||'Untitled post')+'</b>'+(p.market?esc(p.market)+' · ':'')+'<small>'+esc(calState(p))+'</small></button>';}).join('')+'</div>';
+    }
+    for(d=(lead+days)%7;d&&d<7;d++)h+='<div class="pday out"></div>';
+    var undated=all.filter(function(p){return !p.date;}).length;
+    h=(n?'':'<div class="empty"><b>No posts this month</b>'+(all.length?'Use the arrows to see other months.':'Add posts in the Posts planner and they’ll show here on their dates.')+'</div>')+
+      (n?'<div class="pcal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x){return '<div class="pcal__dow">'+x+'</div>';}).join('')+h+'</div>':'');
+    $('#calName').textContent=new Date(Date.UTC(y,m-1,1,12)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+    $('#calKey').innerHTML=Object.keys(PCOL).map(function(s){return '<span style="--c:'+PCOL[s]+'"><i></i>'+s+'</span>';}).join('');
+    $('#calNote').textContent='Click a post to open it. To move it, edit its date.'+(undated?' '+undated+(undated===1?' post has':' posts have')+' no date, so '+(undated===1?'it isn’t':'they aren’t')+' shown here.':'');
+    if(h!==calHtml||!$('#calBox').firstChild){calHtml=h;$('#calBox').innerHTML=h;}
+  }
+  $('#sCal').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cal]'), v=e.target.closest('[data-pev]');
+    if(b){
+      var s=+b.dataset.cal, cur=calM||calStart();
+      calM=s?new Date(Date.UTC(+cur.slice(0,4),+cur.slice(5)-1+s,1)).toISOString().slice(0,7):localDay(0).slice(0,7);
+      renderCal();return;
+    }
+    var p=v&&pGet(v.dataset.pev);
+    if(!p||!pLeave())return;
+    pview.tab='posts';pview.s=p.status==='Posted'?'Posted':'todo';pOpen[p.id]=true;postTabs();renderPosts();setLeadSub();
+    var c=pFind(p.id);c.scrollIntoView({block:'center'});$('[data-pmore]',c).focus({preventScroll:true});
+  });
   function pmatch(p,s){return s==='todo'?p.status!=='Posted':p.status===s;}
   function pDate(d){return d?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}):'No date';}
   function pLines(p){return (p.checks||[]).map(function(c){return c.text;}).join('\n');}
