@@ -1,5 +1,6 @@
 /* The Enquiry Hub's private API. Every call needs the hub password (HUB_PASSWORD). */
 import { getStore } from "@netlify/blobs";
+import { morningList, sendMorning } from "./morning.mjs";
 
 /* ---- shared helpers ---- */
 
@@ -209,6 +210,10 @@ export default async (req) => {
     await settings().setJSON("config", next);
     return json({ ok: true, config: next });
   }
+
+  /* What the 8am Teams message would say now, and a way to send it straight away. */
+  if (b.action === "morning-list") return json(await morningList());
+  if (b.action === "morning-send") return json(await sendMorning());
 
   if (b.action === "test-teams") {
     const config = await getConfig();

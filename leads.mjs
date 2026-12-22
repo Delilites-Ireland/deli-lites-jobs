@@ -124,7 +124,7 @@ function shape(lead, links, now) {
   };
 }
 
-async function buildAll() {
+export async function buildAll() {
   const now = Date.now();
   const [leads, enq] = await Promise.all([listPrefix(leadsStore(), "l/"), listPrefix(enquiries(), "e/")]);
   const used = new Set();
