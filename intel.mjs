@@ -1,4 +1,4 @@
-/* The Enquiry Hub's sales-intelligence API: alerts, social, LinkedIn, competitors, stockists and tenders.
+/* The Enquiry Hub's sales-intelligence API: alerts, social, LinkedIn, competitors, stockists, tenders and the posts planner.
    Team calls need the hub password (HUB_PASSWORD, sent as x-hub-key).
    The hourly "Deli Lites lead capture" task posts with the capture key (CAPTURE_SECRET, sent as x-capture-key). */
 import { getStore } from "@netlify/blobs";
@@ -210,6 +210,99 @@ async function saveTenders(part, now) {
   return result;
 }
 
+/* ---- posts planner ----
+   Each post is kept under its own id (p/<id>). It goes Draft, Approved, Scheduled, Posted.
+   Nothing here sends anything to LinkedIn: a person copies the post and schedules it there.
+   rev goes up on every save, so nobody approves or overwrites a version they haven't seen. */
+const POST_STATUSES = ["Draft", "Approved", "Scheduled", "Posted"];
+const POST_MAX = 3000;   /* LinkedIn's own limit for one post */
+
+/* YYYY-MM-DD and a real day, "" for no date, or null if it isn't a date. */
+function postDay(v) {
+  const s = clean(v, 20);
+  if (!s) return "";
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.parse(s + "T12:00:00Z") : NaN;
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === s ? s : null;
+}
+/* Things to confirm. One already ticked stays ticked while its wording is the same. */
+function postChecks(list, old = []) {
+  const texts = [...new Set((Array.isArray(list) ? list : []).slice(0, 20).map((c) => clean(c, 300)).filter(Boolean))];
+  return texts.map((text) => old.find((o) => o.text === text) || { text, done: false });
+}
+function makePost(r, now, who) {
+  r = r && typeof r === "object" ? r : {};
+  const text = clean(r.text, 6000), date = postDay(r.date) || "";
+  if (!text) return null;
+  const topic = clean(r.topic, 160);
+  const id = slug(r.id) || slug(`${date || new Date(now).toISOString().slice(0, 10)}-${topic || text.slice(0, 40)}`);
+  if (!id) return null;
+  return {
+    id, rev: 1, date, market: clean(r.market, 80), topic, picture: clean(r.picture, 300), text,
+    checks: postChecks(r.checks), status: "Draft",
+    history: [{ ts: now, text: `${who} added it` }], added: now, updated: now
+  };
+}
+/* Changes one post in place. Returns a message for the person if it isn't allowed. */
+function changePost(p, b, now, who) {
+  const log = (text) => p.history.push({ ts: now, text });
+  const open = () => p.checks.filter((c) => !c.done).length;
+
+  if (b.fields && typeof b.fields === "object") {
+    if (p.status === "Posted") return "This one has already been posted.";
+    const f = b.fields, next = {};
+    for (const [k, max] of [["market", 80], ["topic", 160], ["picture", 300], ["text", 6000]]) {
+      if (typeof f[k] === "string") next[k] = clean(f[k], max);
+    }
+    if (next.text === "") return "A post needs some words.";
+    if (typeof f.date === "string") {
+      next.date = postDay(f.date);
+      if (next.date === null) return "That isn't a date.";
+    }
+    const before = JSON.stringify(p.checks);
+    const changed = Object.keys(next).filter((k) => next[k] !== p[k]);
+    Object.assign(p, next);
+    if (Array.isArray(f.checks)) p.checks = postChecks(f.checks, p.checks);
+    if (JSON.stringify(p.checks) !== before) changed.push("checks");
+    if (changed.length) {
+      const names = { text: "wording", checks: "things to confirm" };
+      log(`${who} changed the ${changed.map((k) => names[k] || k).join(", ")}`);
+      /* New wording needs a fresh yes. A new date only needs scheduling again. */
+      if (p.status !== "Draft" && (changed.includes("text") || open())) {
+        p.status = "Draft";
+        log("Back to draft, so it needs approving again");
+      } else if (p.status === "Scheduled" && changed.includes("date")) {
+        p.status = "Approved";
+        log("Date changed, so it needs scheduling again");
+      }
+    }
+  }
+
+  if (b.check !== undefined) {
+    const c = p.checks[b.check];
+    if (!Number.isInteger(b.check) || !c) return "That check isn't there any more.";
+    if (p.status === "Posted") return "This one has already been posted.";
+    if (c.done !== !!b.done) {
+      p.checks[b.check] = b.done ? { text: c.text, done: true, by: who, ts: now } : { text: c.text, done: false };
+      log(`${who} ${b.done ? "confirmed" : "unticked"}: ${c.text}`);
+      if (!b.done && p.status !== "Draft") { p.status = "Draft"; log("Back to draft, so it needs approving again"); }
+    }
+  }
+
+  if (b.status !== undefined && b.status !== p.status) {
+    const to = POST_STATUSES.indexOf(b.status), from = POST_STATUSES.indexOf(p.status);
+    if (to < 0) return "That isn't a status.";
+    if (to > from) {
+      if (open()) return "Confirm everything on the list first.";
+      if (p.text.length > POST_MAX) return `LinkedIn allows ${POST_MAX} characters. This has ${p.text.length}.`;
+      if (from === 0 && to > 1) return "Approve it first.";
+      if (to === 2 && !p.date) return "Give it a date first.";
+    }
+    p.status = b.status;
+    log(b.status === "Draft" ? `${who} moved it back to draft` : `${who} marked it ${b.status.toLowerCase()}`);
+  }
+  return "";
+}
+
 export default async (req) => {
   const origin = req.headers.get("origin") || "";
   const cors = corsFor(origin);
@@ -240,7 +333,7 @@ export default async (req) => {
   if (!isTeam(req)) return json({ error: "Wrong password" }, 401);
 
   if (req.method === "GET") {
-    const [alerts, social, linkedin, competitors, ga, mentions, stockists, last, tenders, tmeta] = await Promise.all([
+    const [alerts, social, linkedin, competitors, ga, mentions, stockists, last, tenders, tmeta, posts] = await Promise.all([
       listPrefix("a/"),
       store.get("snap/social", { type: "json" }),
       store.get("snap/linkedin", { type: "json" }),
@@ -250,10 +343,11 @@ export default async (req) => {
       store.get("cfg/stockists", { type: "json" }),
       store.get("meta/last-capture", { type: "json" }),
       listPrefix("t/"),
-      store.get("cfg/tenders", { type: "json" })
+      store.get("cfg/tenders", { type: "json" }),
+      listPrefix("p/")
     ]);
     alerts.sort((a, b) => b.ts - a.ts);
-    return json({ alerts, social, linkedin, competitors, ga, mentions, stockists: stockists || [], lastCapture: last, tenders: { as_of: tmeta?.as_of || "", categories: tmeta?.categories || [], list: tenders } });
+    return json({ alerts, social, linkedin, competitors, ga, mentions, stockists: stockists || [], lastCapture: last, tenders: { as_of: tmeta?.as_of || "", categories: tmeta?.categories || [], list: tenders }, posts });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -306,6 +400,40 @@ export default async (req) => {
     if (clean(b.note)) t.notes.push({ ts: now, by: who, text: clean(b.note, 2000) });
     await store.setJSON(key, t);
     return json({ ok: true, tender: t });
+  }
+
+  /* Adds posts that aren't already there. Never changes one that is. */
+  if (b.action === "posts-add") {
+    const added = [], skipped = [];
+    for (const raw of (Array.isArray(b.posts) ? b.posts : []).slice(0, 60)) {
+      const p = makePost(raw, now, who);
+      if (!p) continue;
+      if (await store.get(`p/${p.id}`)) { skipped.push(p.id); continue; }
+      await store.setJSON(`p/${p.id}`, p);
+      added.push(p);
+    }
+    return json({ ok: true, added, skipped });
+  }
+
+  if (b.action === "post-update" || b.action === "post-delete") {
+    const key = `p/${slug(b.id)}`;
+    const p = await store.get(key, { type: "json" });
+    if (!p) return json({ error: "That post has been deleted.", gone: true }, 404);
+    if (b.rev !== p.rev) return json({ error: "Someone else just changed this post. Here’s the latest.", post: p }, 409);
+    if (b.action === "post-delete") {
+      await store.delete(key);
+      return json({ ok: true });
+    }
+    const next = JSON.parse(JSON.stringify(p));
+    const error = changePost(next, b, now, who);
+    if (error) return json({ error, post: p }, 400);
+    if (next.history.length !== p.history.length) {
+      next.history = next.history.slice(-60);
+      next.rev = p.rev + 1;
+      next.updated = now;
+      await store.setJSON(key, next);
+    }
+    return json({ ok: true, post: next });
   }
 
   if (b.action === "alert-add") {
