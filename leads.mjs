@@ -55,17 +55,20 @@ function domainOf(email) {
 function domainRoot(d) { return d ? d.replace(/^www\./, "").split(".")[0].replace(/[^a-z0-9]/g, "") : ""; }
 
 function matches(lead, enq) {
-  const ln = normName(lead.org);
+  /* A renamed lead still matches on its earlier names, so its enquiries stay linked. */
+  const names = [lead.org, ...(Array.isArray(lead.org_was) ? lead.org_was : [])].map(normName).filter(Boolean);
   const en = normName(enq.company);
-  if (ln && en) {
-    if (ln === en) return true;
-    if (Math.min(ln.length, en.length) >= 5 && (ln.includes(en) || en.includes(ln))) return true;
+  if (en) {
+    for (const ln of names) {
+      if (ln === en) return true;
+      if (Math.min(ln.length, en.length) >= 5 && (ln.includes(en) || en.includes(ln))) return true;
+    }
   }
   const d = domainOf(enq.email);
   if (d) {
     if (lead.domain && lead.domain === d) return true;
     const root = domainRoot(d);
-    if (root.length >= 4 && ln.replace(/ /g, "").includes(root)) return true;
+    if (root.length >= 4 && names.some((ln) => ln.replace(/ /g, "").includes(root))) return true;
   }
   return false;
 }
@@ -176,6 +179,20 @@ export default async (req) => {
     }
     lead.notes = Array.isArray(lead.notes) ? lead.notes : [];
     lead.history = Array.isArray(lead.history) ? lead.history : [];
+    if (typeof b.org === "string") {
+      const org = clean(b.org, 200);
+      if (!org) return json({ error: "The company name can't be blank" }, 400);
+      if (org !== lead.org) {
+        const was = lead.org;
+        lead.org_was = [...new Set([...(Array.isArray(lead.org_was) ? lead.org_was : []), was])].filter((n) => n && n !== org).slice(-10);
+        lead.org = org;
+        lead.history.push({ ts: now, text: `Renamed from ${was} by ${who}` });
+      }
+    }
+    if (typeof b.org_confirmed === "boolean" && b.org_confirmed !== (lead.org_confirmed !== false)) {
+      lead.org_confirmed = b.org_confirmed;
+      lead.history.push({ ts: now, text: b.org_confirmed ? `${who} confirmed the company name` : `${who} marked the company name as likely, not confirmed` });
+    }
     if (b.status && STATUSES.includes(b.status) && b.status !== lead.status) {
       lead.status = b.status; lead.history.push({ ts: now, text: `${who} set status to ${b.status}` });
     }
